@@ -1,16 +1,17 @@
 using CryptoExchange.Net.Objects;
-using Microsoft.Extensions.Logging;
-using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
-using System.Collections.Generic;
-using System.Net.Http;
-using System.Threading.Tasks;
-using System.Threading;
-using System;
-using DeepCoin.Net.Enums;
-using DeepCoin.Net.Objects.Models;
-using CryptoExchange.Net.RateLimiting.Guards;
-using System.Linq;
 using CryptoExchange.Net.Objects.Errors;
+using CryptoExchange.Net.RateLimiting.Guards;
+using DeepCoin.Net.Enums;
+using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
+using DeepCoin.Net.Objects.Models;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using static CryptoExchange.Net.SharedApis.SharedCapabilities;
 
 namespace DeepCoin.Net.Clients.ExchangeApi
 {
@@ -37,6 +38,35 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             parameters.Add("instId", symbol);
             var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/account/positions", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
             var result = await _baseClient.SendAsync<DeepCoinPosition[]>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Get Position History
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinPositionHistory[]>> GetPositionHistoryAsync(
+            string? symbol = null, 
+            TradeMode? tradeMode = null, 
+            PositionType? positionType = null,
+            string? positionId = null,
+            DateTime? startTime = null,
+            DateTime? endTime = null,
+            int? limit = null,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instType", "SWAP");
+            parameters.Add("instId", symbol);
+            parameters.Add("mgnMode", tradeMode);
+            parameters.Add("mrgPosition", positionType);
+            parameters.Add("posId", positionId);
+            parameters.Add("startTime", startTime);
+            parameters.Add("endTime", endTime);
+            parameters.Add("limit", limit);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/account/positions-history", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinPositionHistory[]>(request, parameters, ct).ConfigureAwait(false);
             return result;
         }
 
@@ -310,6 +340,246 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             parameters.Add("slTriggerPx", stopLossTriggerPrice);
             var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/replace-order-sltp", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
             var result = await _baseClient.SendAsync(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Set Position Tp Sl
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinOrderResult>> SetPositionTpSlAsync(
+            SymbolType symbolType,
+            string symbol,
+            PositionSide? positionSide = null,
+            PositionType? positionType = null,
+            TradeMode? tradeMode = null,
+            string? positionId = null,
+            decimal? quantity = null,
+            decimal? tpTriggerPrice = null, 
+            PriceType? tpTriggerPriceType = null,
+            decimal? tpOrderPrice = null, 
+            decimal? slTriggerPrice = null,
+            PriceType? slTriggerPriceType = null,
+            decimal? slOrderPrice = null,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instType", symbolType);
+            parameters.Add("instId", symbol);
+            parameters.Add("posSide", positionSide);
+            parameters.Add("mrgPosition", positionType);
+            parameters.Add("tdMode", tradeMode);
+            parameters.Add("posId", positionId);
+            parameters.Add("tpTriggerPx", tpTriggerPrice);
+            parameters.Add("tpTriggerPxType", tpTriggerPriceType);
+            parameters.Add("tpOrdPx", tpOrderPrice);
+            parameters.Add("slTriggerPx", slTriggerPrice);
+            parameters.Add("slTriggerPxType", slTriggerPriceType);
+            parameters.Add("slOrdPx", slOrderPrice);
+            parameters.Add("sz", quantity);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/set-position-sltp", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinOrderResult>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Cancel Position Tp Sl
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinOrderResult>> CancelPositionTpSlAsync(
+            SymbolType symbolType,
+            string symbol,
+            string orderId,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instType", symbolType);
+            parameters.Add("instId", symbol);
+            parameters.Add("ordId", orderId);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/cancel-position-sltp", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinOrderResult>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Edit Position Tp Sl
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinOrderResult>> EditPositionTpSlAsync(
+            SymbolType symbolType,
+            string symbol,
+            string orderId,
+            PositionSide? positionSide = null,
+            PositionType? positionType = null,
+            TradeMode? tradeMode = null,
+            string? positionId = null,
+            decimal? quantity = null,
+            decimal? tpTriggerPrice = null,
+            PriceType? tpTriggerPriceType = null,
+            decimal? tpOrderPrice = null,
+            decimal? slTriggerPrice = null,
+            PriceType? slTriggerPriceType = null,
+            decimal? slOrderPrice = null,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instType", symbolType);
+            parameters.Add("instId", symbol);
+            parameters.Add("ordId", orderId);
+            parameters.Add("posSide", positionSide);
+            parameters.Add("mrgPosition", positionType);
+            parameters.Add("tdMode", tradeMode);
+            parameters.Add("posId", positionId);
+            parameters.Add("tpTriggerPx", tpTriggerPrice);
+            parameters.Add("tpTriggerPxType", tpTriggerPriceType);
+            parameters.Add("tpOrdPx", tpOrderPrice);
+            parameters.Add("slTriggerPx", slTriggerPrice);
+            parameters.Add("slTriggerPxType", slTriggerPriceType);
+            parameters.Add("slOrdPx", slOrderPrice);
+            parameters.Add("sz", quantity);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/modify-position-sltp", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinOrderResult>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Close Positions
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinClosePosResult>> ClosePositionsAsync(
+            ProductGroup productGroup,
+            string symbol,
+            IEnumerable<string> positionIds,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("productGroup", productGroup);
+            parameters.Add("instId", symbol);
+            parameters.Add("positionIds", positionIds.ToArray());
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/close-position-by-ids", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinClosePosResult>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Place Trigger Order
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinOrderResult>> PlaceTriggerOrderAsync(
+            ProductGroup productGroup,
+            string symbol,
+            OrderSide side,
+            OrderType orderType,
+            decimal quantity,
+            TradeMode tradeMode,
+            decimal? price = null,
+            PositionSide? positionSide = null,
+            PositionType? positionType = null,
+            string? closePosId = null,
+            decimal? triggerPrice = null,
+            PriceType? triggerPriceType = null,
+            decimal? tpTriggerPrice = null,
+            PriceType? tpTriggerPriceType = null,
+            decimal? tpOrderPrice = null,
+            decimal? slTriggerPrice = null,
+            PriceType? slTriggerPriceType = null,
+            decimal? slOrderPrice = null,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            parameters.Add("productGroup", productGroup);
+            parameters.Add("side", side);
+            parameters.Add("ordType", orderType);
+            parameters.Add("size", quantity);
+            parameters.Add("px", price);
+            parameters.Add("posSide", positionSide);
+            parameters.Add("isCrossMargin", tradeMode == TradeMode.Isolated ? "0" : "1");
+            parameters.Add("tdMode", tradeMode);
+            parameters.Add("mrgPosition", positionType);
+            parameters.Add("closePosId", closePosId);
+            parameters.Add("triggerPrice", triggerPrice);
+            parameters.Add("triggerPxType", tpTriggerPriceType);
+            parameters.Add("tpTriggerPx", tpTriggerPrice);
+            parameters.Add("tpTriggerPxType", tpTriggerPriceType);
+            parameters.Add("tpOrdPx", tpOrderPrice);
+            parameters.Add("slTriggerPx", slTriggerPrice);
+            parameters.Add("slTriggerPxType", slTriggerPriceType);
+            parameters.Add("slOrdPx", slOrderPrice);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/order", DeepCoinExchange.RateLimiter.RestOrder, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinOrderResult>(request, parameters, ct).ConfigureAwait(false);
+            if (!result.Success)
+                return result;
+
+            if (result.Data.ResultCode != 0)
+                return HttpResult.Fail<DeepCoinOrderResult>(result, new ServerError(result.Data.ResultCode, _baseClient.GetErrorInfo(result.Data.ResultCode, result.Data.ResultMessage!)));
+
+            return result;
+        }
+
+        #endregion
+
+        #region Get Open Trigger Orders
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinTriggerOrder[]>> GetOpenTriggerOrdersAsync(
+            SymbolType type,
+            string symbol,
+            OrderType? orderType = null,
+            int? limit = null, 
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instType", type);
+            parameters.Add("instId", symbol);
+            parameters.Add("orderType", orderType);
+            parameters.Add("limit", limit);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/trade/trigger-orders-pending", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            return await _baseClient.SendAsync<DeepCoinTriggerOrder[]>(request, parameters, ct).ConfigureAwait(false);            
+        }
+
+        #endregion
+
+        #region Get Closed Trigger Orders
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinClosedTriggerOrder[]>> GetClosedTriggerOrdersAsync(
+            SymbolType type, 
+            string symbol,
+            OrderType? orderType = null,
+            string? orderId = null,
+            int? limit = null, 
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instType", type);
+            parameters.Add("instId", symbol);
+            parameters.Add("ordId", orderId);
+            parameters.Add("orderType", orderType);
+            parameters.Add("limit", limit);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/trade/trigger-orders-history", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            return await _baseClient.SendAsync<DeepCoinClosedTriggerOrder[]>(request, parameters, ct).ConfigureAwait(false);
+        }
+
+        #endregion
+
+        #region Cancel All Trigger Orders
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinCancellationResult>> CancelAllTriggerOrdersAsync(ProductGroup productGroup, string? symbol = null, TradeMode? tradeMode = null, PositionType? positionType = null, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instrumentID", symbol);
+            parameters.Add("ProductGroup", productGroup);
+            parameters.Add("IsCrossMargin", tradeMode == null ? null : tradeMode == TradeMode.Cross ? "1" : "0");
+            parameters.Add("IsMergeMode", positionType == null ? null : positionType == PositionType.Merge ? "1" : "0");
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/swap/cancel-trigger-all", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinCancellationResult>(request, parameters, ct).ConfigureAwait(false);
             return result;
         }
 

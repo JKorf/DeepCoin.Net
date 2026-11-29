@@ -6,7 +6,6 @@ using System;
 using DeepCoin.Net.Objects.Models;
 using DeepCoin.Net.Objects.Internal;
 using System.Linq;
-using CryptoExchange.Net.Converters.MessageParsing;
 using CryptoExchange.Net.Sockets.Default;
 using CryptoExchange.Net.Sockets.Default.Routing;
 using CryptoExchange.Net.Clients;

@@ -1,4 +1,3 @@
-using CryptoExchange.Net.Authentication;
 using CryptoExchange.Net.Objects;
 using Microsoft.Extensions.Logging;
 using System;
@@ -13,8 +12,6 @@ using CryptoExchange.Net.Interfaces;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net.Objects.Internal;
 using CryptoExchange.Net.Objects.Errors;
-using CryptoExchange.Net.Converters.MessageParsing;
-using System.Net.Http.Headers;
 using CryptoExchange.Net.Converters.MessageParsing.DynamicConverters;
 using DeepCoin.Net.Clients.MessageHandlers;
 

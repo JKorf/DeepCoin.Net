@@ -1,0 +1,51 @@
+GET
+/deepcoin/asset/withdraw-config
+true
+UriParams: {"ccy": "123"}
+{
+  "code": "0",
+  "msg": "",
+  "data": {
+    "data": [
+      {
+        "ccy": "USDT",
+        "withdrawable": "36378.15",
+        "quota": "-1",
+        "usedQuota": "0",
+        "leftQuota": "0",
+        "withdrawEnabled": true,
+        "addressWhitelistWithdrawOnly": false,
+        "assets": [
+          {
+            "ccy": "USDT",
+            "available": "36378.15",
+            "withdrawable": "36378.15"
+          }
+        ],
+        "addresses": [
+          {
+            "addressId": "574",
+            "ccy": "USDT",
+            "chain": "USDT-TRC20",
+            "chainType": "8",
+            "toAddr": "TEV1gDkDST3kUtv27SCYfbAoz7ukLMwJdS",
+            "apiWithdrawEnabled": true
+          }
+        ],
+        "chains": [
+          {
+            "ccy": "USDT",
+            "chain": "USDT-TRC20",
+            "chainName": "TRC20",
+            "chainType": "8",
+            "withdrawEnabled": true,
+            "minWd": "10",
+            "fee": "11",
+            "precision": "2",
+            "needMemo": false
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+POST
+/deepcoin/asset/withdrawal
+true
+BodyParams: {"ccy": "123","chain": "123","amt": 0.1,"addressId": "123"}
+{
+  "code": "0",
+  "msg": "",
+  "data": {
+    "wdId": "339288",
+    "clientId": "withdraw_golang_example_001",
+    "ccy": "USDT",
+    "chain": "USDT-TRC20",
+    "amt": "30",
+    "state": "pending",
+    "cTime": "1777970397179"
+  }
+}

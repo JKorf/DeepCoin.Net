@@ -22,6 +22,16 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             _baseClient = baseClient;
         }
 
+        #region Get User Id
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinUserId>> GetUserIdAsync(CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/v2/account/uid", DeepCoinExchange.RateLimiter.RestHistory, 1, true, limitGuard: new SingleLimitGuard(5, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            return await _baseClient.SendAsync<DeepCoinUserId>(request, parameters, ct).ConfigureAwait(false);
+        }
+        #endregion
+
         #region Get Balances
 
         /// <inheritdoc />
@@ -35,6 +45,19 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             return result;
         }
 
+        #endregion
+
+        #region Get All Balances
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinAllBalances>> GetAllBalancesAsync(IEnumerable<BalanceType>? accountTypes = null, IEnumerable<string>? assets = null, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.AddCommaSeparated("accountType", accountTypes);
+            parameters.AddCommaSeparated("ccy", assets);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/v2/account/all-balances", DeepCoinExchange.RateLimiter.RestAccount, 1, true, limitGuard: new SingleLimitGuard(10, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinAllBalances>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
         #endregion
 
         #region Get Bills
@@ -52,6 +75,21 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/account/bills", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
             var result = await _baseClient.SendAsync<DeepCoinBill[]>(request, parameters, ct).ConfigureAwait(false);
             return result;
+        }
+
+        #endregion
+
+        #region Get Leverage
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinLeverage>> GetLeverageAsync(string symbol, TradeMode tradeMode, PositionType positionType, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            parameters.Add("mgnMode", tradeMode);
+            parameters.Add("mrgPosition", positionType);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/account/leverage-info", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            return await _baseClient.SendAsync<DeepCoinLeverage>(request, parameters, ct).ConfigureAwait(false);
         }
 
         #endregion
@@ -79,59 +117,92 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         #endregion
 
-        // Transfer endpoints currently not useable
-        //#region Get Transferable Assets
+        #region Get Transferable Assets
 
-        ///// <inheritdoc />
-        //public async Task<HttpResult<DeepCoinTransferableAsset>> GetTransferableAssetsAsync(CancellationToken ct = default)
-        //{
-        //    var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
-        //    var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/internal-transfer/support", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
-        //    var result = await _baseClient.SendAsync<DeepCoinTransferableAsset>(request, parameters, ct).ConfigureAwait(false);
-        //    return result;
-        //}
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinTransferableAsset[]>> GetTransferableAssetsAsync(CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/internal-transfer/support", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinTransferableAssetWrapper>(request, parameters, ct).ConfigureAwait(false);
+            if (!result.Success)
+                return HttpResult.Fail<DeepCoinTransferableAsset[]>(result);
 
-        //#endregion
+            return HttpResult.Ok(result, result.Data.Data);
+        }
 
-        //#region Transfer
+        #endregion
 
-        ///// <inheritdoc />
-        //public async Task<HttpResult<DeepCoinTransferResult>> TransferAsync(string asset, decimal quantity, string toAccount, AccountType toAccountType, string? clientOrderId = null, CancellationToken ct = default)
-        //{
-        //    var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
-        //    parameters.Add("coin", asset);
-        //    parameters.Add("amount", quantity);
-        //    parameters.Add("receiverAccount", toAccount);
-        //    parameters.Add("accountType", toAccountType);
-        //    parameters.Add("receiverUID", clientOrderId);
-        //    var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/internal-transfer", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
-        //    var result = await _baseClient.SendAsync<DeepCoinTransferResult>(request, parameters, ct).ConfigureAwait(false);
-        //    return result;
-        //}
+        #region Transfer
 
-        //#endregion
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinTransferResult>> TransferAsync(string asset, decimal quantity, string toAccount, AccountType toAccountType, string? clientOrderId = null, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("coin", asset);
+            parameters.Add("amount", quantity);
+            parameters.Add("receiverAccount", toAccount);
+            parameters.Add("accountType", toAccountType);
+            parameters.Add("receiverUID", clientOrderId);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/internal-transfer", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinTransferResult>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
 
-        //#region Get Transfer History
+        #endregion
 
-        ///// <inheritdoc />
-        //public async Task<HttpResult<DeepCoinTransferPage>> GetTransferHistoryAsync(string? toAccount = null, string? asset = null, TransferStatus? status = null, string? receiverId = null, string? orderId = null, DateTime? startTime = null, DateTime? endTime = null, int? page = null, int? pageSize = null, CancellationToken ct = default)
-        //{
-        //    var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
-        //    parameters.Add("account", toAccount);
-        //    parameters.Add("coin", asset);
-        //    parameters.Add("status", status);
-        //    parameters.Add("receiverUID", receiverId);
-        //    parameters.Add("orderId", orderId);
-        //    parameters.Add("startTime", startTime);
-        //    parameters.Add("endTime", endTime);
-        //    parameters.Add("page", page);
-        //    parameters.Add("size", pageSize);
-        //    var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/internal-transfer/history-order", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
-        //    var result = await _baseClient.SendAsync<DeepCoinTransferPage>(request, parameters, ct).ConfigureAwait(false);
-        //    return result;
-        //}
+        #region Get Transfer History
 
-        //#endregion
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinTransferPage>> GetTransferHistoryAsync(string? toAccount = null, string? asset = null, TransferStatus? status = null, string? receiverId = null, string? orderId = null, DateTime? startTime = null, DateTime? endTime = null, int? page = null, int? pageSize = null, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("account", toAccount);
+            parameters.Add("coin", asset);
+            parameters.Add("status", status);
+            parameters.Add("receiverUID", receiverId);
+            parameters.Add("orderId", orderId);
+            parameters.Add("startTime", startTime);
+            parameters.Add("endTime", endTime);
+            parameters.Add("page", page);
+            parameters.Add("size", pageSize);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/internal-transfer/history-order", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinTransferPage>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Transfer
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinV2TransferResult>> TransferAsync(string asset, decimal quantity, long userId, TransferAccountType fromAccount, TransferAccountType toAccount, string? clientId = null, CancellationToken ct = default)
+        {
+            if (quantity <= 0)
+                throw new ArgumentOutOfRangeException(nameof(quantity), "Transfer quantity must be positive.");
+            if (userId <= 0)
+                throw new ArgumentOutOfRangeException(nameof(userId), "The authenticated owner's UID is required.");
+            if (!Enum.IsDefined(typeof(TransferAccountType), fromAccount))
+                throw new ArgumentOutOfRangeException(nameof(fromAccount));
+            if (!Enum.IsDefined(typeof(TransferAccountType), toAccount))
+                throw new ArgumentOutOfRangeException(nameof(toAccount));
+            if (fromAccount == toAccount)
+                throw new ArgumentException("Transfer wallets must be distinct.", nameof(toAccount));
+
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("type", "internal");
+            parameters.Add("ccy", asset);
+            parameters.Add("amt", quantity);
+            parameters.Add("clientId", clientId);
+            parameters.Add("internal", new Dictionary<string, object>
+            {
+                { "uid", userId },
+                { "fromAcctType", (int)fromAccount },
+                { "toAcctType", (int)toAccount }
+            });
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/v2/asset/unified-transfer", DeepCoinExchange.RateLimiter.RestHistory, 1, true, limitGuard: new SingleLimitGuard(5, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            return await _baseClient.SendAsync<DeepCoinV2TransferResult>(request, parameters, ct).ConfigureAwait(false);
+        }
+        #endregion
 
         #region Get Deposit History
 
@@ -230,19 +301,83 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         #endregion
 
-        #region Get All Balances
+        #region Get Deposit Addresses
 
         /// <inheritdoc />
-        public async Task<HttpResult<DeepCoinAllBalances>> GetAllBalancesAsync(
-            IEnumerable<BalanceType>? accountTypes = null,
-            IEnumerable<string>? assets = null,
+        public async Task<HttpResult<DeepCoinDepositAddresses>> GetDepositAddressesAsync(
+            string asset,
+            string? languageCode = null,
             CancellationToken ct = default)
         {
             var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
-            parameters.AddCommaSeparated("accountType", accountTypes);
-            parameters.AddCommaSeparated("ccy", assets);
-            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/account/all-balances", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(10, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
-            var result = await _baseClient.SendAsync<DeepCoinAllBalances>(request, parameters, ct).ConfigureAwait(false);
+            parameters.Add("currency_id", asset);
+            parameters.Add("lang", languageCode ?? "en");
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/asset/recharge-chain-list", DeepCoinExchange.RateLimiter.DeepCoin, 1, true);
+            var result = await _baseClient.SendAsync<DeepCoinDepositAddresses>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Get Withdraw Config
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinWithdrawConfig[]>> GetWithdrawConfigAsync(
+            string asset,
+            bool? includeAddresses = null,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("ccy", asset);
+            parameters.Add("includeAddresses", includeAddresses);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/asset/withdraw-config", DeepCoinExchange.RateLimiter.DeepCoin, 1, true);
+            var result = await _baseClient.SendAsync<DeepCoinWithdrawConfigWrapper>(request, parameters, ct).ConfigureAwait(false);
+            return !result.Success ? HttpResult.Fail<DeepCoinWithdrawConfig[]>(result) : HttpResult.Ok(result, result.Data.Data);
+        }
+
+        #endregion
+
+        #region Withdraw
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinWithdrawResult>> WithdrawAsync(
+            string asset,
+            string network,
+            decimal quantity,
+            string addressId,
+            string? verificationAddress = null,
+            string? memo = null,
+            AccountBalanceType[]? accountTypes = null,
+            string? clientId = null,
+            string? remark = null,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("ccy", asset);
+            parameters.Add("chain", network);
+            parameters.Add("amt", quantity);
+            parameters.Add("addressId", addressId);
+            parameters.Add("toAddr", verificationAddress);
+            parameters.Add("memo", memo);
+            parameters.AddArray("accountTypes", accountTypes);
+            parameters.Add("clientId", clientId);
+            parameters.Add("remark", remark);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/asset/withdrawal", DeepCoinExchange.RateLimiter.DeepCoin, 1, true);
+            var result = await _baseClient.SendAsync<DeepCoinWithdrawResult>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Cancel Withdrawal
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinWithdrawCancel>> CancelWithdrawalAsync(string withdrawalId, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("wdId", withdrawalId);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/asset/cancel-withdrawal", DeepCoinExchange.RateLimiter.DeepCoin, 1, true);
+            var result = await _baseClient.SendAsync<DeepCoinWithdrawCancel>(request, parameters, ct).ConfigureAwait(false);
             return result;
         }
 

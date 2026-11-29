@@ -19,7 +19,7 @@ internal class DeepCoinV2SocketMessage
     /// [<c>P</c>] Period alias observed on live V2 candle frames.
     /// </summary>
     [JsonInclude, JsonPropertyName("P")]
-    internal KlineInterval? CandlePeriodAlias { get => Period; set => Period = value; }
+    internal StreamKlineInterval? CandlePeriodAlias { get => Period; set => Period = value; }
 
     /// <summary>
     /// [<c>a</c>] Message action identifying the topic or subscription acknowledgment.
@@ -43,7 +43,7 @@ internal class DeepCoinV2SocketMessage
     /// [<c>p</c>] Candle interval used to route candle updates.
     /// </summary>
     [JsonPropertyName("p")]
-    public KlineInterval? Period { get; set; }
+    public StreamKlineInterval? Period { get; set; }
 
     /// <summary>
     /// [<c>t</c>] Book update type: f for a full snapshot or i for an incremental update.

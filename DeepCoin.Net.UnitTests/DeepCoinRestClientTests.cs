@@ -1,16 +1,10 @@
-using CryptoExchange.Net.Authentication;
 using CryptoExchange.Net.Clients;
 using CryptoExchange.Net.Converters.SystemTextJson;
-using CryptoExchange.Net.Interfaces.Clients;
 using CryptoExchange.Net.Objects;
 using CryptoExchange.Net.Testing;
 using DeepCoin.Net.Clients;
 using NUnit.Framework;
-using System.Collections.Generic;
 using System.Net.Http;
-using DeepCoin.Net.Clients;
-using CryptoExchange.Net.Converters.SystemTextJson;
-using CryptoExchange.Net.Objects;
 
 namespace DeepCoin.Net.UnitTests
 {

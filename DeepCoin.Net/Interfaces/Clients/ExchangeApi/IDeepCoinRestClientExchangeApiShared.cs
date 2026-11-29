@@ -54,6 +54,13 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         IGetFuturesOrderTradesRest,
         IGetFuturesUserTradeHistoryRest,
         IGetPositionsRest,
-        IGetBookTickerRest
+        IGetBookTickerRest,
+        IGetMarkPriceKlinesRest,
+        IGetIndexPriceKlinesRest,
+        IGetLeverageTiersRest,
+        IGetDepositAddressesRest,
+        IGetFeesRest,
+        IGetFundingInfoRest,
+        IGetFundingRateHistoryRest
     { }
 }

@@ -7,14 +7,13 @@ using Microsoft.Extensions.Options;
 using NUnit.Framework;
 using System;
 using System.Threading.Tasks;
-using CryptoExchange.Net.Authentication;
 
 namespace DeepCoin.Net.UnitTests
 {
     [NonParallelizable]
     internal class DeepCoinSocketIntegrationTests : SocketIntegrationTest<DeepCoinSocketClient>
     {
-        public override bool Run { get; set; } = false;
+        public override bool Run { get; set; } = true;
 
         public DeepCoinSocketIntegrationTests()
         {
@@ -52,7 +51,7 @@ namespace DeepCoin.Net.UnitTests
         {
             var listenKey = await GetRestClient().ExchangeApi.Account.StartUserStreamAsync();
             await RunAndCheckUpdate<DeepCoinTicker>((client, updateHandler) => client.ExchangeApi.SubscribeToUserDataUpdatesAsync(listenKey.Data.ListenKey, default, default, default, default, default, default, default), false, true);
-            await RunAndCheckUpdate<DeepCoinSymbolUpdate>((client, updateHandler) => client.ExchangeApi.SubscribeToSymbolUpdatesAsync("ETH-USDT", updateHandler, default), true, false);
+            await RunAndCheckUpdate<DeepCoinV2TickerData[]>((client, updateHandler) => client.ExchangeApi.SubscribeToTickerUpdatesAsync("ETH-USDT", updateHandler, default), true, false);
         } 
     }
 }

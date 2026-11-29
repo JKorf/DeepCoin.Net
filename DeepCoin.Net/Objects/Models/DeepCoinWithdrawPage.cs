@@ -40,34 +40,69 @@ namespace DeepCoin.Net.Objects.Models
     public record DeepCoinWithdrawal
     {
         /// <summary>
-        /// ["<c>createTime</c>"] Create time
+        /// ["<c>wdId</c>"] Withdrawal identifier.
         /// </summary>
-        [JsonPropertyName("createTime")]
-        public DateTime CreateTime { get; set; }
+        [JsonPropertyName("wdId")]
+        public string WithdrawalId { get; set; } = string.Empty;
         /// <summary>
-        /// ["<c>txHash</c>"] Transaction hash
+        /// ["<c>clientId</c>"] Client request identifier.
         /// </summary>
-        [JsonPropertyName("txHash")]
-        public string TransactionHash { get; set; } = string.Empty;
+        [JsonPropertyName("clientId")]
+        public string? ClientId { get; set; }
         /// <summary>
-        /// ["<c>address</c>"] Address
+        /// ["<c>ccy</c>"] Currency.
         /// </summary>
-        [JsonPropertyName("address")]
-        public string Address { get; set; } = string.Empty;
-        /// <summary>
-        /// ["<c>amount</c>"] Quantity
-        /// </summary>
-        [JsonPropertyName("amount")]
-        public decimal Quantity { get; set; }
-        /// <summary>
-        /// ["<c>coin</c>"] Asset
-        /// </summary>
-        [JsonPropertyName("coin")]
+        [JsonPropertyName("ccy")]
         public string Asset { get; set; } = string.Empty;
         /// <summary>
-        /// ["<c>status</c>"] Withdraw status
+        /// ["<c>chain</c>"] Chain identifier.
         /// </summary>
-        [JsonPropertyName("status")]
-        public WithdrawStatus DepositStatus { get; set; }
+        [JsonPropertyName("chain")]
+        public string Network { get; set; } = string.Empty;
+        /// <summary>
+        /// ["<c>amt</c>"] Withdrawal quantity.
+        /// </summary>
+        [JsonPropertyName("amt")]
+        public decimal Quantity { get; set; }
+        /// <summary>
+        /// ["<c>fee</c>"] Withdrawal fee.
+        /// </summary>
+        [JsonPropertyName("fee")]
+        public decimal Fee { get; set; }
+        /// <summary>
+        /// ["<c>toAddr</c>"] Withdrawal address.
+        /// </summary>
+        [JsonPropertyName("toAddr")]
+        public string Address { get; set; } = string.Empty;
+        /// <summary>
+        /// ["<c>memo</c>"] Memo or tag.
+        /// </summary>
+        [JsonPropertyName("memo")]
+        public string? Memo { get; set; }
+        /// <summary>
+        /// ["<c>txId</c>"] Transaction hash.
+        /// </summary>
+        [JsonPropertyName("txId")]
+        public string TransactionHash { get; set; } = string.Empty;
+        /// <summary>
+        /// ["<c>state</c>"] Normalized withdrawal status.
+        /// </summary>
+        [JsonPropertyName("state")]
+        public V2WithdrawStatus Status { get; set; }
+        /// <summary>
+        /// ["<c>canCancel</c>"] Whether cancellation is currently available.
+        /// </summary>
+        [JsonPropertyName("canCancel")]
+        public bool CanCancel { get; set; }
+        /// <summary>
+        /// ["<c>cTime</c>"] Creation time in milliseconds.
+        /// </summary>
+        [JsonPropertyName("cTime")]
+        public DateTime CreateTime { get; set; }
+        /// <summary>
+        /// ["<c>uTime</c>"] Last update time in milliseconds.
+        /// </summary>
+        [JsonPropertyName("uTime")]
+        public DateTime? UpdateTime { get; set; }
     }
 }

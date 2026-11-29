@@ -1,13 +1,8 @@
 using CryptoExchange.Net;
-using CryptoExchange.Net.Interfaces;
 using CryptoExchange.Net.Objects;
-using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net.Enums;
-using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
-using DeepCoin.Net.Objects.Models;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,16 +11,6 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 {
     internal partial class DeepCoinRestClientExchangeSharedApi
     {
-        public GetDepositAddressesOptions GetDepositAddressesOptions { get; } = new GetDepositAddressesOptions(_exchangeName, true)
-        {
-            RequestNotes = "Deposit addresses request not available in API"
-        };
-
-        public Task<HttpResult<SharedDepositAddress[]>> GetDepositAddressesAsync(GetDepositAddressesRequest request, CancellationToken ct)
-        {
-            return Task.FromResult(HttpResult.Fail<SharedDepositAddress[]>(Exchange, new InvalidOperationError("Deposit addresses request not available in API")));
-        }
-
         #region Get Deposit History
 
         async Task<IExchangeCallResult<SharedDeposit[]>> IGetDepositHistory.GetDepositHistoryAsync(GetDepositsRequest request, PageRequest? pageRequest, CancellationToken ct)
@@ -80,6 +65,33 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                             Network = x.NetworkName,
                         })
                     .ToArray(), nextPageRequest);
+        }
+
+        #endregion
+
+        #region Get Deposit Addresses
+
+        async Task<IExchangeCallResult<SharedDepositAddress[]>> IGetDepositAddresses.GetDepositAddressesAsync(GetDepositAddressesRequest request, CancellationToken ct)
+            => await GetDepositAddressesAsync(request, ct).ConfigureAwait(false);
+
+        public GetDepositAddressesOptions GetDepositAddressesOptions { get; } = new GetDepositAddressesOptions(_exchangeName, true);
+        public async Task<HttpResult<SharedDepositAddress[]>> GetDepositAddressesAsync(GetDepositAddressesRequest request, CancellationToken ct)
+        {
+            var validationError = GetDepositAddressesOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedDepositAddress[]>(Exchange, validationError);
+
+            var depositAddresses = await _api.Account.GetDepositAddressesAsync(request.Asset).ConfigureAwait(false);
+            if (!depositAddresses.Success)
+                return HttpResult.Fail<SharedDepositAddress[]>(depositAddresses);
+
+            return HttpResult.Ok(depositAddresses,
+                depositAddresses.Data.List.Select(x => new SharedDepositAddress(request.Asset, x.Address)
+            {
+                Network = x.Network,
+                TagOrMemo = x.Memo
+            }
+            ).ToArray());
         }
 
         #endregion

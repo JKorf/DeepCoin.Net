@@ -6,8 +6,6 @@ using System;
 using System.Threading.Tasks;
 using DeepCoin.Net.Clients;
 using DeepCoin.Net.Objects.Options;
-using DeepCoin.Net.Objects;
-using CryptoExchange.Net.Authentication;
 using DeepCoin.Net.SymbolOrderBooks;
 using CryptoExchange.Net.Objects.Errors;
 using System.Collections.Generic;

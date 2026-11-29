@@ -1,6 +1,4 @@
-using CryptoExchange.Net.Authentication;
 using CryptoExchange.Net.Clients;
-using CryptoExchange.Net.Objects.Options;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
@@ -8,8 +6,6 @@ using DeepCoin.Net.Interfaces.Clients;
 using DeepCoin.Net.Objects.Options;
 using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
 using DeepCoin.Net.Clients.ExchangeApi;
-using DeepCoin.Net.Clients.V2Api;
-using DeepCoin.Net.Interfaces.Clients.V2Api;
 
 namespace DeepCoin.Net.Clients
 {
@@ -23,9 +19,6 @@ namespace DeepCoin.Net.Clients
                 
          /// <inheritdoc />
         public IDeepCoinSocketClientExchangeApi ExchangeApi { get; }
-
-        /// <inheritdoc />
-        public IDeepCoinSocketClientV2Api V2Api { get; }
 
         #endregion
 
@@ -50,7 +43,6 @@ namespace DeepCoin.Net.Clients
             Initialize(options.Value);
                         
             ExchangeApi = AddApiClient(new DeepCoinSocketClientExchangeApi(loggerFactory, options.Value));
-            V2Api = AddApiClient(new DeepCoinSocketClientV2Api(loggerFactory, options.Value));
         }
 
         #endregion

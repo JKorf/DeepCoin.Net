@@ -1,5 +1,4 @@
 ﻿using DeepCoin.Net.Interfaces.Clients;
-using CryptoExchange.Net.SharedApis;
 using CryptoExchange.Net.Trackers.UserData;
 using CryptoExchange.Net.Trackers.UserData.Objects;
 using Microsoft.Extensions.Logging;

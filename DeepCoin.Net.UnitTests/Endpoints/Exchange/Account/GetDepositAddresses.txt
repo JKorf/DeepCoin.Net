@@ -1,0 +1,45 @@
+GET
+/deepcoin/asset/recharge-chain-list
+true
+UriParams: {"currency_id": "123"}
+{
+    "code": "0",
+    "msg": "",
+    "data": {
+        "list": [
+            {
+                "chain": "TRC20",
+                "state": 1,
+                "remind": "",
+                "inNotice": "",
+                "actLogo": "",
+                "address": "TXYZabc123...",
+                "hasMemo": false,
+                "memo": "",
+                "estimatedTime": 10,
+                "fastConfig": {
+                    "fastLimitNum": 100,
+                    "fastBlock": 6,
+                    "realBlock": 12
+                }
+            },
+            {
+                "chain": "ERC20",
+                "state": 1,
+                "remind": "",
+                "inNotice": "",
+                "actLogo": "",
+                "address": "0x123abc...",
+                "hasMemo": false,
+                "memo": "",
+                "estimatedTime": 30,
+                "fastConfig": {
+                    "fastLimitNum": 50,
+                    "fastBlock": 12,
+                    "realBlock": 24
+                }
+            }
+        ],
+        "addressHideReason": ""
+    }
+}

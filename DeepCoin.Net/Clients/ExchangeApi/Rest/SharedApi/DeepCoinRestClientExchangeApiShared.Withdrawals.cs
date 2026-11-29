@@ -1,13 +1,9 @@
 using CryptoExchange.Net;
-using CryptoExchange.Net.Interfaces;
 using CryptoExchange.Net.Objects;
-using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net.Enums;
-using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
 using DeepCoin.Net.Objects.Models;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,7 +12,6 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 {
     internal partial class DeepCoinRestClientExchangeSharedApi
     {
-
         #region Get Withdrawal History
 
         async Task<IExchangeCallResult<SharedWithdrawal[]>> IGetWithdrawalHistory.GetWithdrawalHistoryAsync(GetWithdrawalsRequest request, PageRequest? pageRequest, CancellationToken ct)
@@ -63,7 +58,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                             x.Asset,
                             x.Address,
                             x.Quantity,
-                            x.DepositStatus == Enums.WithdrawStatus.Success,
+                            x.Status == V2WithdrawStatus.Success,
                             x.CreateTime,
                             GetWithdrawalStatus(x))
                         {
@@ -76,13 +71,13 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         private SharedTransferStatus GetWithdrawalStatus(DeepCoinWithdrawal x)
         {
-            if (x.DepositStatus == WithdrawStatus.Rejected)
+            if (x.Status == V2WithdrawStatus.Failed || x.Status == V2WithdrawStatus.Cancelled)
                 return SharedTransferStatus.Failed;
 
-            if (x.DepositStatus == WithdrawStatus.Success)
+            if (x.Status == V2WithdrawStatus.Success)
                 return SharedTransferStatus.Completed;
 
-            if (x.DepositStatus == WithdrawStatus.Auditing || x.DepositStatus == WithdrawStatus.Confirming)
+            if (x.Status == V2WithdrawStatus.Auditing || x.Status == V2WithdrawStatus.Cancelling || x.Status == V2WithdrawStatus.Pending)
                 return SharedTransferStatus.InProgress;
 
             return SharedTransferStatus.Unknown;

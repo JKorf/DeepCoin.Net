@@ -1,10 +1,7 @@
 using CryptoExchange.Net;
-using CryptoExchange.Net.Interfaces;
 using CryptoExchange.Net.Objects;
-using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net.Enums;
-using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
 using DeepCoin.Net.Objects.Models;
 using System;
 using System.Collections.Generic;
@@ -364,76 +361,6 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 return HttpResult.Fail<SharedId>(order);
 
             return HttpResult.Ok(order, new SharedId(order.Data.OrderId.ToString()));
-        }
-
-        #endregion
-
-        #region Get Positions
-
-        async Task<IExchangeCallResult<SharedPosition[]>> IGetPositions.GetPositionsAsync(GetPositionsRequest request, CancellationToken ct)
-            => await GetPositionsAsync(request, ct).ConfigureAwait(false);
-
-        public GetPositionsOptions GetPositionsOptions { get; } = new GetPositionsOptions(_exchangeName, true);
-        public async Task<HttpResult<SharedPosition[]>> GetPositionsAsync(GetPositionsRequest request, CancellationToken ct)
-        {
-            var validationError = GetPositionsOptions.ValidateRequest(request, this);
-            if (validationError != null)
-                return HttpResult.Fail<SharedPosition[]>(Exchange, validationError);
-
-            var result = await _api.Trading.GetPositionsAsync(SymbolType.Swap, symbol: request.Symbol?.GetSymbol(FormatSymbol), ct: ct).ConfigureAwait(false);
-            if (!result.Success)
-                return HttpResult.Fail<SharedPosition[]>(result);
-
-            IEnumerable<DeepCoinPosition> data = result.Data;
-            if (request.TradingMode.HasValue)
-                data = data.Where(x => request.TradingMode == TradingMode.PerpetualInverse ? x.Symbol.Contains("_USD_") : !x.Symbol.Contains("_USD_"));
-
-            var resultTypes = request.Symbol == null && request.TradingMode == null ? SupportedTradingModes : request.Symbol != null ? new[] { request.Symbol.TradingMode } : new[] { request.TradingMode!.Value };
-            return HttpResult.Ok(result, data.Select(x => 
-                new SharedPosition(
-                    ExchangeSymbolCache.ParseSymbol(_topicFuturesId, _api.EnvironmentName, null, x.Symbol),
-                    x.Symbol,
-                    new SharedOrderQuantity(contractQuantity: Math.Abs(x.Size)),
-                    x.UpdateTime)
-                {
-                    LiquidationPrice = x.LiquidationPrice == 0 ? null : x.LiquidationPrice,
-                    Leverage = x.Leverage,
-                    AverageOpenPrice = x.AveragePrice,
-                    PositionMode = SharedPositionMode.HedgeMode,
-                    PositionSide = x.PositionSide == PositionSide.Long ? SharedPositionSide.Long : SharedPositionSide.Short
-                }).ToArray());
-        }
-
-        #endregion
-
-        #region Close Position
-
-        public ClosePositionOptions ClosePositionOptions { get; } = new ClosePositionOptions(_exchangeName, true)
-        {
-            ParameterRuleOverrides = [
-                RequestParameterRuleOverride<ClosePositionRequest>.Required(x => x.PositionSide),
-                RequestParameterRuleOverride<ClosePositionRequest>.Required(x => x.Quantity)
-            ]
-        };
-        public async Task<HttpResult<SharedId>> ClosePositionAsync(ClosePositionRequest request, CancellationToken ct)
-        {
-            var validationError = ClosePositionOptions.ValidateRequest(request, this);
-            if (validationError != null)
-                return HttpResult.Fail<SharedId>(Exchange, validationError);
-
-            var symbol = request.Symbol!.GetSymbol(FormatSymbol);
-            var result = await _api.Trading.PlaceOrderAsync(
-                symbol,
-                request.PositionSide == SharedPositionSide.Long ? OrderSide.Sell : OrderSide.Buy,
-                OrderType.Market,
-                request.Quantity ?? 0,
-                positionSide: request.PositionSide == SharedPositionSide.Short ? PositionSide.Short : PositionSide.Long,
-                reduceOnly: true,
-                ct: ct).ConfigureAwait(false);
-            if (!result.Success)
-                return HttpResult.Fail<SharedId>(result);
-
-            return HttpResult.Ok(result, new SharedId(result.Data.OrderId.ToString()));
         }
 
         #endregion
