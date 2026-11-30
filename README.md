@@ -214,6 +214,36 @@ Make a one time donation in a crypto currency of your choice. If you prefer to d
 Alternatively, sponsor me on Github using [Github Sponsors](https://github.com/sponsors/JKorf). 
 
 ## Release notes
+* Version 5.0.0 - 30 Nov 2026
+    Added ExchangeApi.Account.GetLeverageAsync endpoint
+    Added ExchangeApi.Account.GetTransferableAssetsAsync endpoint
+    Added ExchangeApi.Account.TransferAsync endpoint
+    Added ExchangeApi.Account.GetTransferHistoryAsync endpoint
+    Added ExchangeApi.Account.GetUserIdAsync endpoint
+    Added ExchangeApi.Account.GetDepositAddressesAsync endpoint
+    Added ExchangeApi.Account.GetWithdrawConfigAsync endpoint
+    Added ExchangeApi.Account.WithdrawAsync endpoint
+    Added ExchangeApi.Account.CancelWithdrawalAsync endpoint
+    Added ExchangeApi.ExchangeData.GetIndexPriceKlinesAsync endpoint
+    Added ExchangeApi.ExchangeData.GetMarkPriceKlinesAsync endpoint
+    Added ExchangeApi.ExchangeData.GetFundingRatesAsync endpoint
+    Added ExchangeApi.ExchangeData.GetFundingRateHistoryAsync endpoint
+    Added ExchangeApi.ExchangeData.GetMarginTiersAsync endpoint
+    Added ExchangeApi.Trading.GetPositionHistoryAsync endpoint
+    Added ExchangeApi.Trading.CancelAllTriggerOrdersAsync endpoint
+    Added ExchangeApi.Trading.CancelTriggerOrderAsync endpoint
+    Added ExchangeApi.Trading.SetPositionTpSlAsync endpoint
+    Added ExchangeApi.Trading.CancelPositionTpSlAsync endpoint
+    Added ExchangeApi.Trading.EditPositionTpSlAsync endpoint
+    Added ExchangeApi.Trading.ClosePositionsAsync endpoint
+    Added ExchangeApi.Trading.PlaceTriggerOrderAsync endpoint
+    Added ExchangeApi.Trading.GetOpenTriggerOrdersAsync endpoint
+    Added ExchangeApi.Trading.GetClosedTriggerOrdersAsync endpoint
+    Updated Shared APIs to include new functionality
+    Moved V2 subscriptions to ExchangeApi
+    Removed deprecated V1 subscriptions
+    Removed V2 API as separate API
+
 * Version 4.9.0 - 27 Nov 2026
     * Updated CryptoExchange.Net to v13.4.0
 
