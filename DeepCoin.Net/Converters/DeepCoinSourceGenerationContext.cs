@@ -32,6 +32,8 @@ namespace DeepCoin.Net.Converters
     [JsonSerializable(typeof(DeepCoinResponse<DeepCoinDepositAddresses>))]
     [JsonSerializable(typeof(DeepCoinResponse<DeepCoinWithdrawConfigWrapper>))]
     [JsonSerializable(typeof(DeepCoinResponse<DeepCoinFundingRateHistoryWrapper>))]
+    [JsonSerializable(typeof(DeepCoinResponse<DeepCoinWithdrawResult>))]
+    [JsonSerializable(typeof(DeepCoinResponse<DeepCoinWithdrawCancel>))]
 
     // End manual defined attributes
 

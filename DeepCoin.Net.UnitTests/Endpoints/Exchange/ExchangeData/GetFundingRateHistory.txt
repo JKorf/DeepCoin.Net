@@ -7,7 +7,7 @@ UriParams: {"instId": "ETHUSDT"}
     "msg": "",
     "data": 
         {
-            "list":[
+            "rows":[
             {
                 "instrumentID":"BTCUSDT",
                 "rate":"-0.00005",
@@ -19,8 +19,7 @@ UriParams: {"instId": "ETHUSDT"}
                 "rate":"-0.00005",
                 "CreateTime":1744606200,
                 "ratePeriodSec":8
-            },
-
+            }
     ]
 }
 }

@@ -11,6 +11,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
     internal partial class DeepCoinSocketClientExchangeSharedApi
     {
         public SubscribeBalanceOptions SubscribeBalanceOptions { get; } = new SubscribeBalanceOptions(_exchangeName, true);
+
         #region Subscribe To Balance Updates
 
         public async Task<WebSocketResult<UpdateSubscription>> SubscribeToBalanceUpdatesAsync(SubscribeBalancesRequest request, Action<DataEvent<SharedBalance[]>> handler, CancellationToken ct)
@@ -32,6 +33,5 @@ namespace DeepCoin.Net.Clients.ExchangeApi
         }
 
         #endregion
-
     }
 }

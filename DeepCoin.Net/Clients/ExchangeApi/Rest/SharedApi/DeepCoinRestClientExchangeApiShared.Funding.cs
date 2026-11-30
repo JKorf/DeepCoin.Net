@@ -45,7 +45,6 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         #endregion
 
-
         #region Get Funding Rate History
 
         async Task<IExchangeCallResult<SharedFundingRate[]>> IGetFundingRateHistory.GetFundingRateHistoryAsync(GetFundingRateHistoryRequest request, PageRequest? pageRequest, CancellationToken ct)

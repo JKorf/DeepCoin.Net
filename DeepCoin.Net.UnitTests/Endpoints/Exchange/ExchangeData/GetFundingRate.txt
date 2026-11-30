@@ -1,6 +1,6 @@
 GET
 /deepcoin/trade/funding-rate
-true
+false
 {
     "code": "0",
     "msg": "",

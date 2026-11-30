@@ -1,5 +1,5 @@
 GET
-/deepcoin/account/all-balances
+/deepcoin/v2/account/all-balances
 true
 UriParams: {}
 {

@@ -10,7 +10,7 @@ using DeepCoin.Net;
 using DeepCoin.Net.Clients;
 using DeepCoin.Net.Enums;
 
-var client = new DeepCoinRestClient(options =>
+using var client = new DeepCoinRestClient(options =>
 {
     options.ApiCredentials = new DeepCoinCredentials("API_KEY", "API_SECRET", "API_PASS");
 });
@@ -43,24 +43,17 @@ else
 // Do not use this helper to retry account-changing submissions.
 // Do not retry validation errors, bad credentials, or insufficient balance.
 
-async Task<HttpResult<T>> WithRetry<T>(
-    Func<Task<HttpResult<T>>> call,
-    int maxAttempts = 3)
+async Task<HttpResult<T>> WithRetry<T>(Func<Task<HttpResult<T>>> call)
 {
-    HttpResult<T> last = default!;
-    for (var attempt = 1; attempt <= maxAttempts; attempt++)
+    const int maxAttempts = 3;
+    for (var attempt = 1; ; attempt++)
     {
-        last = await call();
-        if (last.Success)
-            return last;
+        var response = await call();
+        if (response.Success || response.Error?.IsTransient != true || attempt == maxAttempts)
+            return response;
 
-        if (last.Error?.IsTransient != true)
-            return last;
-
-        await Task.Delay(TimeSpan.FromMilliseconds(250 * Math.Pow(2, attempt)));
+        await Task.Delay(TimeSpan.FromMilliseconds(250 * Math.Pow(2, attempt - 1)));
     }
-
-    return last;
 }
 
 var tickers = await WithRetry(
@@ -96,7 +89,7 @@ if (tickers.Success)
 //   May be expected if the order already filled, was canceled, or the wrong
 //   symbol/account mode was used.
 
-// ---- 4. ORDER PLACEMENT WITH SYMBOL VALIDATION ----
+// ---- 4. ORDER PLACEMENT AND SUBMISSION RECOVERY ----
 var symbols = await client.ExchangeApi.ExchangeData.GetSymbolsAsync(SymbolType.Spot, symbol: "ETH-USDT");
 if (!symbols.Success)
 {
@@ -114,24 +107,41 @@ if (ethusdt == null)
 decimal rawQuantity = 0.01m;
 decimal rawPrice = 2000m;
 
-// Use symbol metadata and DeepCoin exchange rules to validate the order.
-// This example keeps the values explicit so it remains independent of any one
-// precision field. Do not assume Binance-style filters exist on DeepCoinSymbol.
+if (ethusdt.Status != SymbolStatus.Live ||
+    ethusdt.TickSize <= 0 || rawPrice <= 0 || rawPrice % ethusdt.TickSize != 0 ||
+    ethusdt.LotSize <= 0 || rawQuantity < ethusdt.MinQuantity || rawQuantity % ethusdt.LotSize != 0 ||
+    (ethusdt.MaxLimitQuantity > 0 && rawQuantity > ethusdt.MaxLimitQuantity))
+{
+    Console.WriteLine("Order price or quantity does not meet the current ETH-USDT symbol rules, or trading is unavailable.");
+    return;
+}
+
+var clientOrderId = Guid.NewGuid().ToString("N")[..20];
+Console.WriteLine($"Submitting order with client ID {clientOrderId}");
 var order = await client.ExchangeApi.Trading.PlaceOrderAsync(
     symbol: "ETH-USDT",
     side: OrderSide.Buy,
     orderType: OrderType.Limit,
     quantity: rawQuantity,
     price: rawPrice,
-    tradeMode: TradeMode.Spot);
+    tradeMode: TradeMode.Spot,
+    clientOrderId: clientOrderId);
 
-if (!order.Success)
+if (order.Success)
 {
-    var category = order.Error?.IsTransient == true
-        ? "Transient - reconcile submission state before deciding whether to resubmit"
-        : "Permanent - surface to user";
-
-    Console.WriteLine($"{category}: {order.Error?.Code} {order.Error?.Message}");
+    Console.WriteLine($"Placed order {order.Data.OrderId} (client ID {clientOrderId})");
+}
+else
+{
+    Console.WriteLine($"Order submission failed (client ID {clientOrderId}): {order.Error}");
+    if (order.Error?.IsTransient == true)
+    {
+        var lookup = await client.ExchangeApi.Trading.GetOrderAsync("ETH-USDT", clientOrderId: clientOrderId);
+        if (lookup.Success)
+            Console.WriteLine($"Found order {lookup.Data.OrderId}: {lookup.Data.Status}");
+        else
+            Console.WriteLine($"Submission outcome is still unknown. Lookup failed: {lookup.Error}");
+    }
 }
 
 // ---- 5. EXCEPTIONS VS ERROR RESULTS ----

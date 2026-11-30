@@ -56,6 +56,8 @@ namespace DeepCoin.Net.UnitTests
             await RunAndCheckResult(warnings, client => client.ExchangeApi.Account.GetDepositHistoryAsync(default, default, default, default, default, default, default), true, "data");
             await RunAndCheckResult(warnings, client => client.ExchangeApi.Account.GetWithdrawHistoryAsync(default, default, default, default, default, default, default), true, "data");
             await RunAndCheckResult(warnings, client => client.ExchangeApi.Account.GetTradeFeeAsync(Enums.SymbolType.Spot, default, default, default), true, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.Account.GetDepositAddressesAsync("ETH", default), true, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.Account.GetWithdrawConfigAsync("ETH", default), true, "data");
             foreach (var warning in warnings)
                 Assert.Warn(warning.Message);
         }
@@ -75,6 +77,8 @@ namespace DeepCoin.Net.UnitTests
             await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetOpenInterestAndVolumeAsync("ETH-USDT-SWAP", default, default, default, default, default), true, "data");
             await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetLongShortRatioAsync("ETH-USDT-SWAP", default, default, default, default, default), true, "data");
             await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetTakerBuySellVolumeAsync("ETH-USDT-SWAP", default, default, default, default, default), true, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetMarginTiersAsync("ETH-USDT-SWAP", default), true, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetCurrentFundingRatesAsync(Enums.ProductGroup.USDTMargined, default, default), true, "data");
             foreach (var warning in warnings)
                 Assert.Warn(warning.Message);
         }
@@ -84,9 +88,12 @@ namespace DeepCoin.Net.UnitTests
         {
             var warnings = new List<Exception>();
             await RunAndCheckResult(warnings, client => client.ExchangeApi.Trading.GetPositionsAsync(Enums.SymbolType.Swap, default, default), true, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.Trading.GetPositionHistoryAsync(default, default), true, "data");
             await RunAndCheckResult(warnings, client => client.ExchangeApi.Trading.GetUserTradesAsync(Enums.SymbolType.Spot, default, default, default, default, default, default, default, default), true, "data");
             await RunAndCheckResult(warnings, client => client.ExchangeApi.Trading.GetOpenOrdersAsync("ETH-USDT", default, default, default, default), true, "data");
             await RunAndCheckResult(warnings, client => client.ExchangeApi.Trading.GetClosedOrdersAsync(Enums.SymbolType.Spot, "ETH-USDT", default, default, default, default, default, default, default), true, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.Trading.GetOpenTriggerOrdersAsync(Enums.SymbolType.Spot, "ETH-USDT", default), true, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.Trading.GetClosedTriggerOrdersAsync(Enums.SymbolType.Spot, "ETH-USDT", default), true, "data");
             foreach (var warning in warnings)
                 Assert.Warn(warning.Message);
         }

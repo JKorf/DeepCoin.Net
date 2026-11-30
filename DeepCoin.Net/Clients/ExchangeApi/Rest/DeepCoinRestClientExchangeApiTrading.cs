@@ -568,6 +568,21 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         #endregion
 
+        #region Cancel Trigger Order
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinOrderResult>> CancelTriggerOrderAsync(string symbol, string orderId, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            parameters.Add("ordId", orderId);
+            var request = _definitions.GetOrCreate(HttpMethod.Post, _baseClient.BaseAddress, "/deepcoin/trade/cancel-trigger-order", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinOrderResult>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
         #region Cancel All Trigger Orders
 
         /// <inheritdoc />

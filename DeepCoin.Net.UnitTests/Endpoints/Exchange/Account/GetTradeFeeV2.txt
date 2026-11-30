@@ -1,5 +1,5 @@
 GET
-/deepcoin/v2/account/trade-fee
+/deepcoin/account/trade-fee
 true
 UriParams: {"instType":"SWAP","instId":"BTC-USDT-SWAP","instFamily":"BTC-USDT"}
 {

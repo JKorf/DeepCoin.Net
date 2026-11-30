@@ -158,6 +158,20 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         Task<HttpResult<DeepCoinCancellationResult>> CancelAllTriggerOrdersAsync(ProductGroup productGroup, string? symbol = null, TradeMode? tradeMode = null, PositionType? positionType = null, CancellationToken ct = default);
 
         /// <summary>
+        /// Cancel a trigger order
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/cancelTriggerOrder" /><br />
+        /// Endpoint:<br />
+        /// POST /deepcoin/trade/cancel-trigger-order
+        /// </para>
+        /// </summary>
+        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT`</param>
+        /// <param name="orderId">["<c>ordId</c>"] Order id</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinOrderResult>> CancelTriggerOrderAsync(string symbol, string orderId, CancellationToken ct = default);
+
+        /// <summary>
         /// Get user trades
         /// <para>
         /// Docs:<br />

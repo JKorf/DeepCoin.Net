@@ -21,6 +21,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             SharedKlineInterval.OneDay,
             SharedKlineInterval.OneWeek
             );
+
         #region Subscribe To Kline Updates
 
         public async Task<WebSocketResult<UpdateSubscription>> SubscribeToKlineUpdatesAsync(SubscribeKlineRequest request, Action<DataEvent<SharedKline>> handler, CancellationToken ct)

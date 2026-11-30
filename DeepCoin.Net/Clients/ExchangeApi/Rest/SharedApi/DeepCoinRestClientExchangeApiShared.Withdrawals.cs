@@ -12,6 +12,43 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 {
     internal partial class DeepCoinRestClientExchangeSharedApi
     {
+        #region Withdraw
+
+        async Task<IExchangeCallResult<SharedId>> IWithdraw.WithdrawAsync(WithdrawRequest request, CancellationToken ct)
+            => await WithdrawAsync(request, ct).ConfigureAwait(false);
+
+        public WithdrawOptions WithdrawOptions { get; } = new WithdrawOptions(_exchangeName)
+        {
+            ParameterRuleOverrides= [
+                RequestParameterRuleOverride<WithdrawRequest>.Required(x => x.Network),
+                ],
+            ExchangeParameterRules = [
+                ExchangeParameterRule.Required<string>("AddressId", "The id of the whitelisted withdrawal address", "123")
+                ]
+        };
+
+        public async Task<HttpResult<SharedId>> WithdrawAsync(WithdrawRequest request, CancellationToken ct)
+        {
+            var validationError = WithdrawOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
+
+            // Get data
+            var withdrawal = await _api.Account.WithdrawAsync(
+                request.Asset,
+                request.Network!,
+                request.Quantity,
+                request.GetParamValue<string>("AddressId")!,
+                memo: request.AddressTag,
+                ct: ct).ConfigureAwait(false);
+            if (!withdrawal.Success)
+                return HttpResult.Fail<SharedId>(withdrawal);
+
+            return HttpResult.Ok(withdrawal, new SharedId(withdrawal.Data.WithdrawalId));
+        }
+
+        #endregion
+
         #region Get Withdrawal History
 
         async Task<IExchangeCallResult<SharedWithdrawal[]>> IGetWithdrawalHistory.GetWithdrawalHistoryAsync(GetWithdrawalsRequest request, PageRequest? pageRequest, CancellationToken ct)

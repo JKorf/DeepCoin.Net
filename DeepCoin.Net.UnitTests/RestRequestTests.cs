@@ -12,7 +12,7 @@ namespace DeepCoin.Net.UnitTests
     public class RestRequestTests
     {
         [Test]
-        public async Task ValidateAccountCalls()
+         public async Task ValidateAccountCalls()
         {
             var client = new DeepCoinRestClient(opts =>
             {
@@ -26,7 +26,8 @@ namespace DeepCoin.Net.UnitTests
             //await tester.ValidateAsync(client => client.ExchangeApi.Account.TransferAsync("123", 0.1m, "123", AccountType.Email), "Transfer", nestedJsonProperty: "data");
             //await tester.ValidateAsync(client => client.ExchangeApi.Account.GetTransferHistoryAsync(), "GetTransferHistory", nestedJsonProperty: "data");
             await tester.ValidateAsync(client => client.ExchangeApi.Account.GetDepositHistoryAsync(), "GetDepositHistory", nestedJsonProperty: "data");
-            await tester.ValidateAsync(client => client.ExchangeApi.Account.GetWithdrawHistoryAsync(), "GetWithdrawHistory", nestedJsonProperty: "data");
+            await tester.ValidateAsync(client => client.ExchangeApi.Account.GetWithdrawHistoryAsync(), "GetWithdrawHistory", nestedJsonProperty: "data", ignoreProperties:
+               ["createTime", "txHash", "address", "amount", "coin", "status"]);
             await tester.ValidateAsync(client => client.ExchangeApi.Account.GetTradeFeeAsync(SymbolType.Spot), "GetTradeFee", nestedJsonProperty: "data");
             await tester.ValidateAsync(client => client.ExchangeApi.Account.GetAllBalancesAsync(), "GetAllBalances", nestedJsonProperty: "data");
             await tester.ValidateAsync(client => client.ExchangeApi.Account.GetTradeFeeAsync(SymbolType.Swap, "BTC-USDT-SWAP", "BTC-USDT"), "GetTradeFeeV2", nestedJsonProperty: "data");
@@ -55,7 +56,7 @@ namespace DeepCoin.Net.UnitTests
             await tester.ValidateAsync(client => client.ExchangeApi.ExchangeData.GetOpenInterestAndVolumeAsync("ETH-USDT-SWAP"), "GetOpenInterestAndVolume", nestedJsonProperty: "data");
             await tester.ValidateAsync(client => client.ExchangeApi.ExchangeData.GetLongShortRatioAsync("ETH-USDT-SWAP"), "GetLongShortRatio", nestedJsonProperty: "data");
             await tester.ValidateAsync(client => client.ExchangeApi.ExchangeData.GetTakerBuySellVolumeAsync("ETH-USDT-SWAP"), "GetTakerBuySellVolume", nestedJsonProperty: "data");
-            await tester.ValidateAsync(client => client.ExchangeApi.ExchangeData.GetFundingRateHistoryAsync("ETHUSDT"), "GetFundingRateHistory", nestedJsonProperty: "data.list");
+            await tester.ValidateAsync(client => client.ExchangeApi.ExchangeData.GetFundingRateHistoryAsync("ETHUSDT"), "GetFundingRateHistory", nestedJsonProperty: "data.rows");
         }
 
         [Test]

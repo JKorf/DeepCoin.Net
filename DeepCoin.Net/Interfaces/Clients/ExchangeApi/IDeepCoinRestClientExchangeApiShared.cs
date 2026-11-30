@@ -61,6 +61,25 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         IGetDepositAddressesRest,
         IGetFeesRest,
         IGetFundingInfoRest,
-        IGetFundingRateHistoryRest
+        IGetFundingRateHistoryRest,
+        IGetMarkPriceRest,
+        IGetAllMarkPricesRest,
+        ICancelFuturesOrderByClientOrderIdRest,
+        IGetFuturesOrderByClientOrderIdRest,
+        IEditFuturesOrderRest,
+        IEditFuturesOrderByClientOrderIdRest,
+        IGetSpotOrderByClientOrderIdRest,
+        IEditSpotOrderRest,
+        IEditSpotOrderByClientOrderIdRest,
+        ICancelSpotOrderByClientOrderIdRest,
+        IGetPositionHistoryRest,
+        ISetFuturesTpSlRest,
+        ICancelFuturesTpSlRest,
+        ITransferRest,
+        IPlaceFuturesTriggerOrderRest,
+        ICancelFuturesTriggerOrderRest,
+        IPlaceSpotTriggerOrder,
+        ICancelSpotTriggerOrderRest,
+        IWithdrawRest
     { }
 }

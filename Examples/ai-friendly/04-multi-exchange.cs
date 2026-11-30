@@ -1,4 +1,4 @@
-// Demonstrates portable REST and socket ticker capabilities through Shared API V2.
+// Demonstrates portable symbol, ticker, and order book capabilities through Shared API V2.
 // Setup: dotnet add package DeepCoin.Net
 
 using DeepCoin.Net.Clients;
@@ -18,7 +18,6 @@ if (!symbols.Success)
 }
 foreach (var item in symbols.Data.Take(5))
     Console.WriteLine($"{item.Name}: {item.BaseAsset}/{item.QuoteAsset}");
-var catalog = symbolsClient.SpotSymbolCatalog;
 
 using var socketClient = new DeepCoinSocketClient();
 ISubscribeTickerSocket tickerSocket = socketClient.ExchangeApi.SharedApi;
@@ -32,7 +31,24 @@ if (!subscription.Success)
 }
 try
 {
-    await Task.Delay(TimeSpan.FromSeconds(30));
+    ISubscribeIncrementalOrderBookSocket orderBookSocket = socketClient.ExchangeApi.SharedApi;
+    var bookSubscription = await orderBookSocket.SubscribeToIncrementalOrderBookUpdatesAsync(
+        new SubscribeOrderBookRequest(symbol),
+        update => Console.WriteLine($"Book {update.UpdateType}: {update.Data.Bids.Length} bids, {update.Data.Asks.Length} asks"));
+    if (!bookSubscription.Success)
+    {
+        Console.WriteLine(bookSubscription.Error);
+        return;
+    }
+
+    try
+    {
+        await Task.Delay(TimeSpan.FromSeconds(30));
+    }
+    finally
+    {
+        await socketClient.UnsubscribeAsync(bookSubscription.Data);
+    }
 }
 finally
 {

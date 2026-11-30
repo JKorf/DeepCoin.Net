@@ -60,7 +60,26 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 GetDepositAddressesOptions,
                 GetFeeOptions,
                 GetFundingInfoOptions,
-                GetFundingRateHistoryOptions
+                GetFundingRateHistoryOptions,
+                GetMarkPriceOptions,
+                GetAllMarkPricesOptions,
+                CancelFuturesOrderByClientOrderIdOptions,
+                GetFuturesOrderByClientOrderIdOptions,
+                EditFuturesOrderOptions,
+                EditFuturesOrderByClientOrderIdOptions,
+                GetSpotOrderByClientOrderIdOptions,
+                EditSpotOrderOptions,
+                EditSpotOrderByClientOrderIdOptions,
+                CancelSpotOrderByClientOrderIdOptions,
+                PlaceFuturesTriggerOrderOptions,
+                CancelFuturesTriggerOrderOptions,
+                PlaceSpotTriggerOrderOptions,
+                CancelSpotTriggerOrderOptions,
+                WithdrawOptions,
+                GetPositionHistoryOptions,
+                SetFuturesTpSlOptions,
+                CancelFuturesTpSlOptions,
+                TransferOptions
                 );
         }
     }

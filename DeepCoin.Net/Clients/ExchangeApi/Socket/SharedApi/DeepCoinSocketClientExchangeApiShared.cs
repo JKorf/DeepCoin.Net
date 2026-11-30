@@ -34,7 +34,8 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 SubscribeFuturesOrderOptions,
                 SubscribeSpotOrderOptions,
                 SubscribeUserTradeOptions,
-                SubscribePositionOptions
+                SubscribePositionOptions,
+                SubscribeIncrementalOrderBookOptions
                 );
         }
 

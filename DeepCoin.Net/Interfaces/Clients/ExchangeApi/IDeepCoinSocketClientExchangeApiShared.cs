@@ -30,6 +30,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         ISubscribeSpotOrdersSocket,
         ISubscribeFuturesOrdersSocket,
         ISubscribeUserTradesSocket,
-        ISubscribePositionsSocket
+        ISubscribePositionsSocket,
+        ISubscribeIncrementalOrderBookSocket
     { }
 }
