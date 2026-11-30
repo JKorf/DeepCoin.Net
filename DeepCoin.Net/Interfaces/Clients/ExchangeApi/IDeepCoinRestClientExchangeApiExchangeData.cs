@@ -1,7 +1,6 @@
 using CryptoExchange.Net.Objects;
 using DeepCoin.Net.Enums;
 using DeepCoin.Net.Objects.Models;
-using Microsoft.VisualBasic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -60,6 +59,38 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         Task<HttpResult<DeepCoinKline[]>> GetKlinesAsync(string symbol, KlineInterval interval, DateTime? endTime = null, int? limit = null, CancellationToken ct = default);
 
         /// <summary>
+        /// Get index price kline/candlestick data
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinMarket/getIndexKlineData" /><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/market/index-candles
+        /// </para>
+        /// </summary>
+        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT`</param>
+        /// <param name="interval">["<c>bar</c>"] Kline interval</param>
+        /// <param name="endTime">["<c>after</c>"] Filter by end time</param>
+        /// <param name="limit">["<c>limit</c>"] Max number of results, max 300</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinKline[]>> GetIndexPriceKlinesAsync(string symbol, KlineInterval interval, DateTime? endTime = null, int? limit = null, CancellationToken ct = default);
+
+        /// <summary>
+        /// Get mark price kline/candlestick data
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinMarket/getMarkKlineData" /><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/market/mark-candles
+        /// </para>
+        /// </summary>
+        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT`</param>
+        /// <param name="interval">["<c>bar</c>"] Kline interval</param>
+        /// <param name="endTime">["<c>after</c>"] Filter by end time</param>
+        /// <param name="limit">["<c>limit</c>"] Max number of results, max 300</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinKline[]>> GetMarkPriceKlinesAsync(string symbol, KlineInterval interval, DateTime? endTime = null, int? limit = null, CancellationToken ct = default);
+
+        /// <summary>
         /// Get order book
         /// <para>
         /// Docs:<br />
@@ -88,6 +119,17 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         Task<HttpResult<DeepCoinFundingRate[]>> GetFundingRateAsync(ProductGroup type, string? symbol = null, CancellationToken ct = default);
 
         /// <summary>
+        /// Get consolidated V2 funding rates and settlement schedules for one or all contracts.
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/v2/DeepCoinMarket/fundingRate" /><br />
+        /// </para>
+        /// </summary>
+        /// <param name="symbol">["<c>instId</c>"] Optional canonical instrument identifier, for example BTC-USDT-SWAP.</param>
+        /// <param name="ct">Cancellation token.</param>
+        Task<HttpResult<DeepCoinV2FundingRate[]>> GetFundingRatesAsync(string? symbol = null, CancellationToken ct = default);
+
+        /// <summary>
         /// Get current funding rate estimates.
         /// <para>
         /// Docs:<br />
@@ -98,6 +140,25 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// <param name="symbol">["<c>instId</c>"] Optional instrument identifier, for example BTCUSDT.</param>
         /// <param name="ct">Cancellation token.</param>
         Task<HttpResult<DeepCoinCurrentFundingRate[]>> GetCurrentFundingRatesAsync(ProductGroup contractType, string? symbol = null, CancellationToken ct = default);
+
+        /// <summary>
+        /// Get funding rate history
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/fundingRateHistory" /><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/trade/fund-rate/history<br />
+        /// </para>
+        /// </summary>
+        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT-SWAP`</param>
+        /// <param name="page">["<c>page</c>"] Page number</param>
+        /// <param name="pageSize">["<c>size</c>"] Number of items per page</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinFundingRateHistory[]>> GetFundingRateHistoryAsync(
+            string symbol,
+            int? page = null,
+            int? pageSize = null,
+            CancellationToken ct = default);
 
         /// <summary>
         /// Get mark prices
@@ -187,5 +248,19 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
             int? limit = null,
             CancellationToken ct = default);
 
+        /// <summary>
+        /// Get margin/leverage tiers
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinMarket/getStepMargin" /><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/market/getStepMargin<br />
+        /// </para>
+        /// </summary>
+        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETHUSDT`</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinMarginTier[]>> GetMarginTiersAsync(
+            string symbol,
+            CancellationToken ct = default);
     }
 }

@@ -21,7 +21,7 @@ internal sealed class DeepCoinV2Subscription<TMessage> : Subscription where TMes
 
     private readonly string _symbol;
     private readonly string _topic;
-    private readonly KlineInterval? _period;
+    private readonly StreamKlineInterval? _period;
     private readonly Action<DateTime, string?, TMessage> _handler;
     private int _subscriptionId;
 
@@ -32,7 +32,7 @@ internal sealed class DeepCoinV2Subscription<TMessage> : Subscription where TMes
     /// <summary>
     /// Initializes a V2 public topic subscription and its message route.
     /// </summary>
-    public DeepCoinV2Subscription(ILogger logger, string symbol, string topic, string action, Action<DateTime, string?, TMessage> handler, KlineInterval? period = null)
+    public DeepCoinV2Subscription(ILogger logger, string symbol, string topic, string action, Action<DateTime, string?, TMessage> handler, StreamKlineInterval? period = null)
         : base(logger, false)
     {
         _symbol = symbol;
@@ -55,7 +55,7 @@ internal sealed class DeepCoinV2Subscription<TMessage> : Subscription where TMes
     // V2 rejects Count=0; the documented candle request uses ten historical rows (maximum 100).
     private DeepCoinV2Query CreateQuery(V2SubscriptionAction action) => new(new DeepCoinV2SocketRequest
     {
-        Action = action, Symbol = _symbol, Topic = _topic, RequestId = _subscriptionId, Period = _period, Count = _period == null ? null : 10
+        Action = action, Symbol = _symbol, Topic = _topic, RequestId = _subscriptionId, Period = _period, Count = _period == null ? null : 1
     });
 
     /// <inheritdoc />

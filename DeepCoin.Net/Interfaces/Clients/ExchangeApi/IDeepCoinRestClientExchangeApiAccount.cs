@@ -54,48 +54,56 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// POST /deepcoin/account/set-leverage
         /// </para>
         /// </summary>
-        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT`</param>
+        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT-SWAP`</param>
         /// <param name="leverage">["<c>lever</c>"] Leverage</param>
         /// <param name="tradeMode">["<c>mgnMode</c>"] Margin mode</param>
         /// <param name="positionType">["<c>mrgPosition</c>"] Position type</param>
         /// <param name="ct">Cancellation token</param>
         Task<HttpResult<DeepCoinLeverage>> SetLeverageAsync(string symbol, decimal leverage, TradeMode tradeMode, PositionType positionType, CancellationToken ct = default);
 
-        // Transfer endpoints currently not useable
-        ///// <summary>
-        ///// Get list of transferable assets
-        ///// <para><a href="https://www.deepcoin.com/docs/InternalTransfer/getSupportCoin" /></para>
-        ///// </summary>
-        ///// <param name="ct">Cancellation token</param>
-        //Task<HttpResult<DeepCoinTransferableAsset>> GetTransferableAssetsAsync(CancellationToken ct = default);
+        /// <summary>
+        /// Get leverage for a symbol
+        /// </summary>
+        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT-SWAP`</param>
+        /// <param name="tradeMode">["<c>mgnMode</c>"] Margin mode</param>
+        /// <param name="positionType">["<c>mrgPosition</c>"] Position type</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinLeverage>> GetLeverageAsync(string symbol, TradeMode tradeMode, PositionType positionType, CancellationToken ct = default);
 
-        ///// <summary>
-        ///// Transfer an asset to another account
-        ///// <para><a href="https://www.deepcoin.com/docs/InternalTransfer/goInternalTransfer" /></para>
-        ///// </summary>
-        ///// <param name="asset">The asset, for example `ETH`</param>
-        ///// <param name="quantity">Quantity</param>
-        ///// <param name="toAccount">To account</param>
-        ///// <param name="toAccountType">Account type</param>
-        ///// <param name="clientOrderId">Client order id</param>
-        ///// <param name="ct">Cancellation token</param>
-        //Task<HttpResult<DeepCoinTransferResult>> TransferAsync(string asset, decimal quantity, string toAccount, AccountType toAccountType, string? clientOrderId = null, CancellationToken ct = default);
+        /// <summary>
+        /// Get list of transferable assets
+        /// <para><a href="https://www.deepcoin.com/docs/InternalTransfer/getSupportCoin" /></para>
+        /// </summary>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinTransferableAsset[]>> GetTransferableAssetsAsync(CancellationToken ct = default);
 
-        ///// <summary>
-        ///// Get transfer history
-        ///// <para><a href="https://www.deepcoin.com/docs/InternalTransfer/internalTransferHistory" /></para>
-        ///// </summary>
-        ///// <param name="toAccount">Filter by to account</param>
-        ///// <param name="asset">Filter by asset</param>
-        ///// <param name="status">Filter by status</param>
-        ///// <param name="receiverId">Receiver account id</param>
-        ///// <param name="orderId">Filter by order id</param>
-        ///// <param name="startTime">Filter by start time</param>
-        ///// <param name="endTime">Filter by end time</param>
-        ///// <param name="page">Page number</param>
-        ///// <param name="pageSize">Max number of results</param>
-        ///// <param name="ct">Cancellation token</param>
-        //Task<HttpResult<DeepCoinTransferPage>> GetTransferHistoryAsync(string? toAccount = null, string? asset = null, TransferStatus? status = null, string? receiverId = null, string? orderId = null, DateTime? startTime = null, DateTime? endTime = null, int? page = null, int? pageSize = null, CancellationToken ct = default);
+        /// <summary>
+        /// Transfer an asset to another account
+        /// <para><a href="https://www.deepcoin.com/docs/InternalTransfer/goInternalTransfer" /></para>
+        /// </summary>
+        /// <param name="asset">The asset, for example `ETH`</param>
+        /// <param name="quantity">Quantity</param>
+        /// <param name="toAccount">To account</param>
+        /// <param name="toAccountType">Account type</param>
+        /// <param name="clientOrderId">Client order id</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinTransferResult>> TransferAsync(string asset, decimal quantity, string toAccount, AccountType toAccountType, string? clientOrderId = null, CancellationToken ct = default);
+
+        /// <summary>
+        /// Get transfer history
+        /// <para><a href="https://www.deepcoin.com/docs/InternalTransfer/internalTransferHistory" /></para>
+        /// </summary>
+        /// <param name="toAccount">Filter by to account</param>
+        /// <param name="asset">Filter by asset</param>
+        /// <param name="status">Filter by status</param>
+        /// <param name="receiverId">Receiver account id</param>
+        /// <param name="orderId">Filter by order id</param>
+        /// <param name="startTime">Filter by start time</param>
+        /// <param name="endTime">Filter by end time</param>
+        /// <param name="page">Page number</param>
+        /// <param name="pageSize">Max number of results</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinTransferPage>> GetTransferHistoryAsync(string? toAccount = null, string? asset = null, TransferStatus? status = null, string? receiverId = null, string? orderId = null, DateTime? startTime = null, DateTime? endTime = null, int? page = null, int? pageSize = null, CancellationToken ct = default);
 
         /// <summary>
         /// Get deposit history
@@ -193,6 +201,114 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
             IEnumerable<BalanceType>? accountTypes = null,
             IEnumerable<string>? assets = null,
             CancellationToken ct = default);
+
+        /// <summary>
+        /// Gets the UID bound to the authenticated API key.
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/v2/DeepCoinAccount/getUID" /><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/v2/account/uid
+        /// </para>
+        /// </summary>
+        /// <param name="ct">Cancellation token.</param>
+        Task<HttpResult<DeepCoinUserId>> GetUserIdAsync(CancellationToken ct = default);
+
+        /// <summary>
+        /// Transfers asset units between physical wallets belonging to the API key owner.
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/v2/assets/unified-transfer" /><br />
+        /// Endpoint:<br />
+        /// POST /deepcoin/v2/asset/unified-transfer
+        /// </para>
+        /// </summary>
+        /// <param name="asset">["<c>ccy</c>"] Native currency code.</param>
+        /// <param name="quantity">["<c>amt</c>"] Positive amount in asset units.</param>
+        /// <param name="userId">["<c>uid</c>"] UID bound to the authenticated API key, in the internal object.</param>
+        /// <param name="fromAccount">["<c>fromAcctType</c>"] Source physical wallet, in the internal object.</param>
+        /// <param name="toAccount">["<c>toAcctType</c>"] Destination physical wallet, in the internal object.</param>
+        /// <param name="clientId">["<c>clientId</c>"] Optional client idempotency identifier.</param>
+        /// <param name="ct">Cancellation token.</param>
+        Task<HttpResult<DeepCoinV2TransferResult>> TransferAsync(string asset, decimal quantity, long userId, TransferAccountType fromAccount, TransferAccountType toAccount, string? clientId = null, CancellationToken ct = default);
+
+        /// <summary>
+        /// Get deposit addresses 
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/assets/chainlist" /><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/asset/recharge-chain-list<br />
+        /// </para>
+        /// </summary>
+        /// <param name="asset">["<c>currency_id</c>"] Asset name</param>
+        /// <param name="languageCode">["<c>lang</c>"] Language code</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinDepositAddresses>> GetDepositAddressesAsync(
+            string asset,
+            string? languageCode = null,
+            CancellationToken ct = default);
+
+        /// <summary>
+        /// Get withdraw configuration for an asset
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/assets/withdrawConfig" /><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/asset/withdraw-config<br />
+        /// </para>
+        /// </summary>
+        /// <param name="asset">["<c>ccy</c>"] The asset, for example `ETH`</param>
+        /// <param name="includeAddresses">["<c>includeAddresses</c>"] Whether to include whitelisted addresses</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinWithdrawConfig[]>> GetWithdrawConfigAsync(
+            string asset,
+            bool? includeAddresses = null,
+            CancellationToken ct = default);
+
+        /// <summary>
+        /// Withdraw an asset to a whitelisted address
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/assets/withdrawal" /><br />
+        /// Endpoint:<br />
+        /// POST /deepcoin/asset/withdrawal<br />
+        /// </para>
+        /// </summary>
+        /// <param name="asset">["<c>ccy</c>"] The asset, for example `ETH`</param>
+        /// <param name="network">["<c>chain</c>"] Network to use</param>
+        /// <param name="quantity">["<c>amt</c>"] Quantity</param>
+        /// <param name="addressId">["<c>addressId</c>"] The id of the whitelisted address to withdraw to</param>
+        /// <param name="verificationAddress">["<c>toAddr</c>"] Verify the address id matches this address</param>
+        /// <param name="memo">["<c>memo</c>"] Memo when required</param>
+        /// <param name="accountTypes">["<c>accountTypes</c>"] Account types to withdraw from</param>
+        /// <param name="clientId">["<c>clientId</c>"] Client provided id</param>
+        /// <param name="remark">["<c>remark</c>"] Remark</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinWithdrawResult>> WithdrawAsync(
+            string asset,
+            string network,
+            decimal quantity,
+            string addressId,
+            string? verificationAddress = null,
+            string? memo = null,
+            AccountBalanceType[]? accountTypes = null,
+            string? clientId = null,
+            string? remark = null,
+            CancellationToken ct = default);
+
+        /// <summary>
+        /// Cancel a pending withdrawal
+        /// <para>
+        /// Docs:<br />
+        /// <a href="https://www.deepcoin.com/docs/assets/cancelWithdrawal" /><br />
+        /// Endpoint:<br />
+        /// POST /deepcoin/asset/cancel-withdrawal<br />
+        /// </para>
+        /// </summary>
+        /// <param name="withdrawalId">["<c>wdId</c>"] Id of the withdrawal to cancel</param>
+        /// <param name="ct">Cancellation token</param>
+        Task<HttpResult<DeepCoinWithdrawCancel>> CancelWithdrawalAsync(string withdrawalId, CancellationToken ct = default);
 
     }
 }

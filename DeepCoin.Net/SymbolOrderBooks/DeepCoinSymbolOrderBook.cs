@@ -80,12 +80,12 @@ namespace DeepCoin.Net.SymbolOrderBooks
             return setResult.Success ? CallResult.Ok(subResult.Data) : CallResult.Fail<UpdateSubscription>(setResult.Error!);
         }
 
-        private void HandleUpdate(DataEvent<DeepCoinOrderBookUpdate> data)
+        private void HandleUpdate(DataEvent<DeepCoinV2OrderBookData> data)
         {
             if (data.UpdateType == SocketUpdateType.Snapshot)
-                SetSnapshot(data.Data.SequenceNumber, data.Data.Bids, data.Data.Asks, data.DataTime, data.DataTimeLocal);
+                SetSnapshot(data.DataTime!.Value.Ticks, data.Data.Bids, data.Data.Asks, data.DataTime, data.DataTimeLocal);
             else
-                UpdateOrderBook(data.Data.SequenceNumber, data.Data.Bids, data.Data.Asks, data.DataTime, data.DataTimeLocal);
+                UpdateOrderBook(data.DataTime!.Value.Ticks, data.Data.Bids, data.Data.Asks, data.DataTime, data.DataTimeLocal);
         }
 
         /// <inheritdoc />

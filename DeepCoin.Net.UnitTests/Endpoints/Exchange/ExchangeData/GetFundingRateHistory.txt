@@ -1,0 +1,25 @@
+GET
+/deepcoin/trade/fund-rate/history
+false
+UriParams: {"instId": "ETHUSDT"}
+{
+    "code": "0",
+    "msg": "",
+    "data": 
+        {
+            "rows":[
+            {
+                "instrumentID":"BTCUSDT",
+                "rate":"-0.00005",
+                "CreateTime":1744606800,
+                "ratePeriodSec":8
+            },
+            {
+                "instrumentID":"BTCUSDT",
+                "rate":"-0.00005",
+                "CreateTime":1744606200,
+                "ratePeriodSec":8
+            }
+    ]
+}
+}

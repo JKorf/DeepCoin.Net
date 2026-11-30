@@ -16,7 +16,7 @@ using DeepCoin.Net.Enums;
 
 // ---- 1. PUBLIC CLIENT (no credentials needed for market data) ----
 // Reuse this client across the application. Do not create it per request.
-var publicClient = new DeepCoinRestClient();
+using var publicClient = new DeepCoinRestClient();
 
 var tickers = await publicClient.ExchangeApi.ExchangeData.GetTickersAsync(SymbolType.Spot);
 if (!tickers.Success)
@@ -38,7 +38,7 @@ Console.WriteLine($"24h volume: {ethTicker.Volume} ETH");
 
 // ---- 2. AUTHENTICATED CLIENT (for account / trading) ----
 // DeepCoin credentials require API key, API secret, and API passphrase.
-var tradingClient = new DeepCoinRestClient(options =>
+using var tradingClient = new DeepCoinRestClient(options =>
 {
     options.ApiCredentials = new DeepCoinCredentials("API_KEY", "API_SECRET", "API_PASS");
 });
@@ -79,24 +79,27 @@ if (!order.Success)
 Console.WriteLine($"Placed order {order.Data.OrderId} at {safePrice}");
 
 // ---- 4. CHECK ORDER STATUS ----
-var status = await tradingClient.ExchangeApi.Trading.GetOpenOrderAsync("ETH-USDT", order.Data.OrderId);
+var status = await tradingClient.ExchangeApi.Trading.GetOrderAsync("ETH-USDT", orderId: order.Data.OrderId);
 if (status.Success)
 {
     Console.WriteLine($"Order status: {status.Data.Status}, filled: {status.Data.QuantityFilled}");
+    if (status.Data.Status is not (OrderStatus.Live or OrderStatus.PartiallyFilled))
+        return;
 }
 else
 {
-    // If the order filled immediately it may already be in closed order history.
-    var closed = await tradingClient.ExchangeApi.Trading.GetClosedOrderAsync("ETH-USDT", order.Data.OrderId);
-    if (closed.Success)
-        Console.WriteLine($"Closed order status: {closed.Data.Status}");
+    Console.WriteLine($"Failed to get order status: {status.Error}");
 }
 
 // ---- 5. CANCEL THE ORDER (cleanup for this example) ----
-var cancel = await tradingClient.ExchangeApi.Trading.CancelOrderAsync("ETH-USDT", order.Data.OrderId);
+var cancel = await tradingClient.ExchangeApi.Trading.CancelOrderAsync("ETH-USDT", orderId: order.Data.OrderId);
 if (cancel.Success)
 {
     Console.WriteLine($"Cancelled order {order.Data.OrderId}");
+}
+else
+{
+    Console.WriteLine($"Failed to cancel order {order.Data.OrderId}: {cancel.Error}");
 }
 
 // Common variations:

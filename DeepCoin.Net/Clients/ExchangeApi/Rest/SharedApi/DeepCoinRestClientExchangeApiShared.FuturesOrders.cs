@@ -1,10 +1,7 @@
 using CryptoExchange.Net;
-using CryptoExchange.Net.Interfaces;
 using CryptoExchange.Net.Objects;
-using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net.Enums;
-using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
 using DeepCoin.Net.Objects.Models;
 using System;
 using System.Collections.Generic;
@@ -86,19 +83,14 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 return HttpResult.Fail<SharedFuturesOrder>(Exchange, validationError);
 
             var symbol = request.Symbol!.GetSymbol(FormatSymbol);
-            var order = await _api.Trading.GetOpenOrderAsync(symbol, request.OrderId, ct: ct).ConfigureAwait(false);
+            var order = await _api.Trading.GetOrderAsync(symbol, request.OrderId, ct: ct).ConfigureAwait(false);
             if (!order.Success)
             {
-                order = await _api.Trading.GetClosedOrderAsync(symbol, request.OrderId, ct: ct).ConfigureAwait(false);
-
+                // NOTE: Market orders seem to return the incorrect order id when placing the order
+                // Place order endpoint returns order id X while the actually order id which can be retrieved is X + 1
+                order = await _api.Trading.GetOrderAsync(symbol, (long.Parse(request.OrderId) + 1).ToString(), ct: ct).ConfigureAwait(false);
                 if (!order.Success)
-                {
-                    // NOTE: Market orders seem to return the incorrect order id when placing the order
-                    // Place order endpoint returns order id X while the actually order id which can be retrieved is X + 1
-                    order = await _api.Trading.GetClosedOrderAsync(symbol, (long.Parse(request.OrderId) + 1).ToString(), ct: ct).ConfigureAwait(false);
-                    if (!order.Success)
-                        return HttpResult.Fail<SharedFuturesOrder>(order);
-                }
+                    return HttpResult.Fail<SharedFuturesOrder>(order);
             }
 
             return HttpResult.Ok(order, new SharedFuturesOrder(
@@ -123,6 +115,52 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 #pragma warning restore CS0618 // Type or member is obsolete
                 Leverage = order.Data.Leverage,
                 PositionSide = order.Data.PositionSide == PositionSide.Long ? SharedPositionSide.Long: SharedPositionSide.Short,
+                TakeProfitPrice = order.Data.TpTriggerPrice,
+                StopLossPrice = order.Data.SlTriggerPrice
+            });
+        }
+
+        #endregion
+
+        #region Get Futures Order By Client Order Id
+
+        async Task<IExchangeCallResult<SharedFuturesOrder>> IGetFuturesOrderByClientOrderId.GetFuturesOrderByClientOrderIdAsync(GetOrderRequest request, CancellationToken ct)
+            => await GetFuturesOrderByClientOrderIdAsync(request, ct).ConfigureAwait(false);
+
+        public GetFuturesOrderByClientOrderIdOptions GetFuturesOrderByClientOrderIdOptions { get; } = new GetFuturesOrderByClientOrderIdOptions(_exchangeName, true);
+        public async Task<HttpResult<SharedFuturesOrder>> GetFuturesOrderByClientOrderIdAsync(GetOrderRequest request, CancellationToken ct)
+        {
+            var validationError = GetFuturesOrderByClientOrderIdOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedFuturesOrder>(Exchange, validationError);
+
+            var symbol = request.Symbol!.GetSymbol(FormatSymbol);
+            var order = await _api.Trading.GetOrderAsync(symbol, clientOrderId: request.OrderId, ct: ct).ConfigureAwait(false);
+            if (!order.Success)
+                return HttpResult.Fail<SharedFuturesOrder>(order);                
+
+            return HttpResult.Ok(order, new SharedFuturesOrder(
+                ExchangeSymbolCache.ParseSymbol(_topicFuturesId, _api.EnvironmentName, null, order.Data.Symbol),
+                order.Data.Symbol,
+                order.Data.OrderId,
+                ParseOrderType(order.Data.OrderType),
+                order.Data.OrderSide == OrderSide.Buy ? SharedOrderSide.Buy : SharedOrderSide.Sell,
+                ParseOrderStatus(order.Data.Status),
+                order.Data.CreateTime)
+            {
+                ClientOrderId = order.Data.ClientOrderId,
+                AveragePrice = order.Data.AverageFillPrice,
+                OrderPrice = order.Data.Price,
+                TimeInForce = order.Data.OrderType == OrderType.ImmediateOrCancel ? SharedTimeInForce.ImmediateOrCancel : null,
+                OrderQuantity = new SharedOrderQuantity(contractQuantity: order.Data.Quantity),
+                QuantityFilled = new SharedOrderQuantity(contractQuantity: order.Data.QuantityFilled),
+                UpdateTime = order.Data.UpdateTime,
+#pragma warning disable CS0618 // Type or member is obsolete
+                Fee = order.Data.Fee,
+                FeeAsset = order.Data.FeeAsset,
+#pragma warning restore CS0618 // Type or member is obsolete
+                Leverage = order.Data.Leverage,
+                PositionSide = order.Data.PositionSide == PositionSide.Long ? SharedPositionSide.Long : SharedPositionSide.Short,
                 TakeProfitPrice = order.Data.TpTriggerPrice,
                 StopLossPrice = order.Data.SlTriggerPrice
             });
@@ -368,72 +406,81 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         #endregion
 
-        #region Get Positions
+        #region Cancel Futures Order By Client Order Id
 
-        async Task<IExchangeCallResult<SharedPosition[]>> IGetPositions.GetPositionsAsync(GetPositionsRequest request, CancellationToken ct)
-            => await GetPositionsAsync(request, ct).ConfigureAwait(false);
+        async Task<IExchangeCallResult<SharedId>> ICancelFuturesOrderByClientOrderId.CancelFuturesOrderByClientOrderIdAsync(CancelOrderRequest request, CancellationToken ct)
+            => await CancelFuturesOrderByClientOrderIdAsync(request, ct).ConfigureAwait(false);
 
-        public GetPositionsOptions GetPositionsOptions { get; } = new GetPositionsOptions(_exchangeName, true);
-        public async Task<HttpResult<SharedPosition[]>> GetPositionsAsync(GetPositionsRequest request, CancellationToken ct)
+        public CancelFuturesOrderByClientOrderIdOptions CancelFuturesOrderByClientOrderIdOptions { get; } = new CancelFuturesOrderByClientOrderIdOptions(_exchangeName, true);
+        public async Task<HttpResult<SharedId>> CancelFuturesOrderByClientOrderIdAsync(CancelOrderRequest request, CancellationToken ct)
         {
-            var validationError = GetPositionsOptions.ValidateRequest(request, this);
+            var validationError = CancelFuturesOrderByClientOrderIdOptions.ValidateRequest(request, this);
             if (validationError != null)
-                return HttpResult.Fail<SharedPosition[]>(Exchange, validationError);
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
 
-            var result = await _api.Trading.GetPositionsAsync(SymbolType.Swap, symbol: request.Symbol?.GetSymbol(FormatSymbol), ct: ct).ConfigureAwait(false);
-            if (!result.Success)
-                return HttpResult.Fail<SharedPosition[]>(result);
+            var order = await _api.Trading.CancelOrderAsync(request.Symbol!.GetSymbol(FormatSymbol), clientOrderId: request.OrderId, ct: ct).ConfigureAwait(false);
+            if (!order.Success)
+                return HttpResult.Fail<SharedId>(order);
 
-            IEnumerable<DeepCoinPosition> data = result.Data;
-            if (request.TradingMode.HasValue)
-                data = data.Where(x => request.TradingMode == TradingMode.PerpetualInverse ? x.Symbol.Contains("_USD_") : !x.Symbol.Contains("_USD_"));
-
-            var resultTypes = request.Symbol == null && request.TradingMode == null ? SupportedTradingModes : request.Symbol != null ? new[] { request.Symbol.TradingMode } : new[] { request.TradingMode!.Value };
-            return HttpResult.Ok(result, data.Select(x => 
-                new SharedPosition(
-                    ExchangeSymbolCache.ParseSymbol(_topicFuturesId, _api.EnvironmentName, null, x.Symbol),
-                    x.Symbol,
-                    new SharedOrderQuantity(contractQuantity: Math.Abs(x.Size)),
-                    x.UpdateTime)
-                {
-                    LiquidationPrice = x.LiquidationPrice == 0 ? null : x.LiquidationPrice,
-                    Leverage = x.Leverage,
-                    AverageOpenPrice = x.AveragePrice,
-                    PositionMode = SharedPositionMode.HedgeMode,
-                    PositionSide = x.PositionSide == PositionSide.Long ? SharedPositionSide.Long : SharedPositionSide.Short
-                }).ToArray());
+            return HttpResult.Ok(order, new SharedId(order.Data.OrderId.ToString()));
         }
 
         #endregion
 
-        #region Close Position
+        #region Edit Futures Order
 
-        public ClosePositionOptions ClosePositionOptions { get; } = new ClosePositionOptions(_exchangeName, true)
+        async Task<IExchangeCallResult<SharedId>> IEditFuturesOrder.EditFuturesOrderAsync(EditOrderRequest request, CancellationToken ct)
+            => await EditFuturesOrderAsync(request, ct).ConfigureAwait(false);
+
+        public EditFuturesOrderOptions EditFuturesOrderOptions { get; } = new EditFuturesOrderOptions(_exchangeName);
+        public async Task<HttpResult<SharedId>> EditFuturesOrderAsync(EditOrderRequest request, CancellationToken ct)
         {
-            ParameterRuleOverrides = [
-                RequestParameterRuleOverride<ClosePositionRequest>.Required(x => x.PositionSide),
-                RequestParameterRuleOverride<ClosePositionRequest>.Required(x => x.Quantity)
-            ]
-        };
-        public async Task<HttpResult<SharedId>> ClosePositionAsync(ClosePositionRequest request, CancellationToken ct)
-        {
-            var validationError = ClosePositionOptions.ValidateRequest(request, this);
+            var validationError = EditFuturesOrderOptions.ValidateRequest(request, this);
             if (validationError != null)
                 return HttpResult.Fail<SharedId>(Exchange, validationError);
 
-            var symbol = request.Symbol!.GetSymbol(FormatSymbol);
-            var result = await _api.Trading.PlaceOrderAsync(
-                symbol,
-                request.PositionSide == SharedPositionSide.Long ? OrderSide.Sell : OrderSide.Buy,
-                OrderType.Market,
-                request.Quantity ?? 0,
-                positionSide: request.PositionSide == SharedPositionSide.Short ? PositionSide.Short : PositionSide.Long,
-                reduceOnly: true,
-                ct: ct).ConfigureAwait(false);
+            var result = await _api.Trading.EditOrderAsync(
+                request.OrderId,
+                null,
+                quantity: request.Quantity?.QuantityInContracts,
+                price: request.Price,
+                ct: ct
+                ).ConfigureAwait(false);
+
             if (!result.Success)
                 return HttpResult.Fail<SharedId>(result);
 
-            return HttpResult.Ok(result, new SharedId(result.Data.OrderId.ToString()));
+            return HttpResult.Ok(result, new SharedId(result.Data.OrderId?.ToString()));
+
+        }
+
+        #endregion
+
+        #region Edit Futures Order By Client Order Id
+
+        async Task<IExchangeCallResult<SharedId>> IEditFuturesOrderByClientOrderId.EditFuturesOrderByClientOrderIdAsync(EditOrderRequest request, CancellationToken ct)
+            => await EditFuturesOrderByClientOrderIdAsync(request, ct).ConfigureAwait(false);
+
+        public EditFuturesOrderByClientOrderIdOptions EditFuturesOrderByClientOrderIdOptions { get; } = new EditFuturesOrderByClientOrderIdOptions(_exchangeName, true);
+        public async Task<HttpResult<SharedId>> EditFuturesOrderByClientOrderIdAsync(EditOrderRequest request, CancellationToken ct)
+        {
+            var validationError = EditFuturesOrderByClientOrderIdOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
+
+            var result = await _api.Trading.EditOrderAsync(
+                null,
+                request.OrderId,
+                quantity: request.Quantity?.QuantityInContracts,
+                price: request.Price,
+                ct: ct
+                ).ConfigureAwait(false);
+
+            if (!result.Success)
+                return HttpResult.Fail<SharedId>(result);
+
+            return HttpResult.Ok(result, new SharedId(result.Data.OrderId?.ToString()));
+
         }
 
         #endregion

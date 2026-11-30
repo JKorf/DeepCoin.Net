@@ -1,14 +1,6 @@
 using CryptoExchange.Net.SharedApis;
-using System;
-using System.Collections.Generic;
 using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
 using System.Threading.Tasks;
-using System.Threading;
-using CryptoExchange.Net.Objects.Sockets;
-using CryptoExchange.Net.Objects;
-using System.Linq;
-using DeepCoin.Net.Enums;
-using CryptoExchange.Net;
 
 namespace DeepCoin.Net.Clients.ExchangeApi
 {
@@ -42,7 +34,8 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 SubscribeFuturesOrderOptions,
                 SubscribeSpotOrderOptions,
                 SubscribeUserTradeOptions,
-                SubscribePositionOptions
+                SubscribePositionOptions,
+                SubscribeIncrementalOrderBookOptions
                 );
         }
 

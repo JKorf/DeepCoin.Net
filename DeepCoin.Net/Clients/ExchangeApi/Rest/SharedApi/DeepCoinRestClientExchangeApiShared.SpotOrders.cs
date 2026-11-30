@@ -1,13 +1,8 @@
 using CryptoExchange.Net;
-using CryptoExchange.Net.Interfaces;
 using CryptoExchange.Net.Objects;
-using CryptoExchange.Net.Objects.Errors;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net.Enums;
-using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
-using DeepCoin.Net.Objects.Models;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -72,14 +67,9 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 return HttpResult.Fail<SharedSpotOrder>(Exchange, validationError);
 
             var symbol = request.Symbol!.GetSymbol(FormatSymbol);
-            var order = await _api.Trading.GetOpenOrderAsync(symbol, request.OrderId, ct: ct).ConfigureAwait(false);
+            var order = await _api.Trading.GetOrderAsync(symbol, request.OrderId, ct: ct).ConfigureAwait(false);
             if (!order.Success) 
-            {
-                order = await _api.Trading.GetClosedOrderAsync(symbol, request.OrderId, ct: ct).ConfigureAwait(false);
-                
-                if (!order.Success) 
-                    return HttpResult.Fail<SharedSpotOrder>(order);
-            }
+                return HttpResult.Fail<SharedSpotOrder>(order);            
 
             return HttpResult.Ok(order, new SharedSpotOrder(
                 ExchangeSymbolCache.ParseSymbol(_topicSpotId, _api.EnvironmentName, null, order.Data.Symbol),
@@ -96,6 +86,48 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 TimeInForce = order.Data.OrderType == OrderType.ImmediateOrCancel ? SharedTimeInForce.ImmediateOrCancel : null,
                 OrderQuantity = new SharedOrderQuantity((order.Data.QuantityType == null || order.Data.QuantityType == QuantityType.BaseAsset) ? order.Data.Quantity : null, order.Data.QuantityType == QuantityType.QuoteAsset ? order.Data.Quantity : null),
                 QuantityFilled = new SharedOrderQuantity(order.Data.QuantityFilled),                
+                UpdateTime = order.Data.UpdateTime,
+#pragma warning disable CS0618 // Type or member is obsolete
+                Fee = order.Data.Fee,
+                FeeAsset = order.Data.FeeAsset
+#pragma warning restore CS0618 // Type or member is obsolete
+            });
+        }
+
+        #endregion
+
+        #region Get Spot Order By Client Order Id
+
+        async Task<IExchangeCallResult<SharedSpotOrder>> IGetSpotOrderByClientOrderId.GetSpotOrderByClientOrderIdAsync(GetOrderRequest request, CancellationToken ct)
+            => await GetSpotOrderByClientOrderIdAsync(request, ct).ConfigureAwait(false);
+
+        public GetSpotOrderByClientOrderIdOptions GetSpotOrderByClientOrderIdOptions { get; } = new GetSpotOrderByClientOrderIdOptions(_exchangeName, true);
+        public async Task<HttpResult<SharedSpotOrder>> GetSpotOrderByClientOrderIdAsync(GetOrderRequest request, CancellationToken ct)
+        {
+            var validationError = GetSpotOrderByClientOrderIdOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedSpotOrder>(Exchange, validationError);
+
+            var symbol = request.Symbol!.GetSymbol(FormatSymbol);
+            var order = await _api.Trading.GetOrderAsync(symbol, clientOrderId: request.OrderId, ct: ct).ConfigureAwait(false);
+            if (!order.Success)
+                return HttpResult.Fail<SharedSpotOrder>(order);
+
+            return HttpResult.Ok(order, new SharedSpotOrder(
+                ExchangeSymbolCache.ParseSymbol(_topicSpotId, _api.EnvironmentName, null, order.Data.Symbol),
+                order.Data.Symbol,
+                order.Data.OrderId,
+                ParseOrderType(order.Data.OrderType),
+                order.Data.OrderSide == OrderSide.Buy ? SharedOrderSide.Buy : SharedOrderSide.Sell,
+                ParseOrderStatus(order.Data.Status),
+                order.Data.CreateTime)
+            {
+                ClientOrderId = order.Data.ClientOrderId,
+                AveragePrice = order.Data.AverageFillPrice,
+                OrderPrice = order.Data.Price,
+                TimeInForce = order.Data.OrderType == OrderType.ImmediateOrCancel ? SharedTimeInForce.ImmediateOrCancel : null,
+                OrderQuantity = new SharedOrderQuantity((order.Data.QuantityType == null || order.Data.QuantityType == QuantityType.BaseAsset) ? order.Data.Quantity : null, order.Data.QuantityType == QuantityType.QuoteAsset ? order.Data.Quantity : null),
+                QuantityFilled = new SharedOrderQuantity(order.Data.QuantityFilled),
                 UpdateTime = order.Data.UpdateTime,
 #pragma warning disable CS0618 // Type or member is obsolete
                 Fee = order.Data.Fee,
@@ -340,6 +372,85 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 return HttpResult.Fail<SharedId>(order);
 
             return HttpResult.Ok(order, new SharedId(order.Data.OrderId.ToString()));
+        }
+
+        #endregion
+
+        #region Cancel Spot Order By Client Order Id
+
+        async Task<IExchangeCallResult<SharedId>> ICancelSpotOrderByClientOrderId.CancelSpotOrderByClientOrderIdAsync(CancelOrderRequest request, CancellationToken ct)
+            => await CancelSpotOrderByClientOrderIdAsync(request, ct).ConfigureAwait(false);
+
+        public CancelSpotOrderByClientOrderIdOptions CancelSpotOrderByClientOrderIdOptions { get; } = new CancelSpotOrderByClientOrderIdOptions(_exchangeName, true);
+        public async Task<HttpResult<SharedId>> CancelSpotOrderByClientOrderIdAsync(CancelOrderRequest request, CancellationToken ct)
+        {
+            var validationError = CancelSpotOrderByClientOrderIdOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
+
+            var order = await _api.Trading.CancelOrderAsync(request.Symbol!.GetSymbol(FormatSymbol), clientOrderId: request.OrderId, ct: ct).ConfigureAwait(false);
+            if (!order.Success)
+                return HttpResult.Fail<SharedId>(order);
+
+            return HttpResult.Ok(order, new SharedId(order.Data.OrderId.ToString()));
+        }
+
+        #endregion
+
+        #region Edit Spot Order
+
+        async Task<IExchangeCallResult<SharedId>> IEditSpotOrder.EditSpotOrderAsync(EditOrderRequest request, CancellationToken ct)
+            => await EditSpotOrderAsync(request, ct).ConfigureAwait(false);
+
+        public EditSpotOrderOptions EditSpotOrderOptions { get; } = new EditSpotOrderOptions(_exchangeName);
+        public async Task<HttpResult<SharedId>> EditSpotOrderAsync(EditOrderRequest request, CancellationToken ct)
+        {
+            var validationError = EditSpotOrderOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
+
+            var result = await _api.Trading.EditOrderAsync(
+                request.OrderId,
+                null,
+                quantity: request.Quantity?.QuantityInBaseAsset,
+                price: request.Price,
+                ct: ct
+                ).ConfigureAwait(false);
+
+            if (!result.Success)
+                return HttpResult.Fail<SharedId>(result);
+
+            return HttpResult.Ok(result, new SharedId(result.Data.OrderId?.ToString()));
+
+        }
+
+        #endregion
+
+        #region Edit Spot Order By Client Order Id
+
+        async Task<IExchangeCallResult<SharedId>> IEditSpotOrderByClientOrderId.EditSpotOrderByClientOrderIdAsync(EditOrderRequest request, CancellationToken ct)
+            => await EditSpotOrderByClientOrderIdAsync(request, ct).ConfigureAwait(false);
+
+        public EditSpotOrderByClientOrderIdOptions EditSpotOrderByClientOrderIdOptions { get; } = new EditSpotOrderByClientOrderIdOptions(_exchangeName, true);
+        public async Task<HttpResult<SharedId>> EditSpotOrderByClientOrderIdAsync(EditOrderRequest request, CancellationToken ct)
+        {
+            var validationError = EditSpotOrderByClientOrderIdOptions.ValidateRequest(request, this);
+            if (validationError != null)
+                return HttpResult.Fail<SharedId>(Exchange, validationError);
+
+            var result = await _api.Trading.EditOrderAsync(
+                null,
+                request.OrderId,
+                quantity: request.Quantity?.QuantityInBaseAsset,
+                price: request.Price,
+                ct: ct
+                ).ConfigureAwait(false);
+
+            if (!result.Success)
+                return HttpResult.Fail<SharedId>(result);
+
+            return HttpResult.Ok(result, new SharedId(result.Data.OrderId?.ToString()));
+
         }
 
         #endregion

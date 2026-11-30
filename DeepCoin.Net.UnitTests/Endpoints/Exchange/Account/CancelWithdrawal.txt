@@ -1,0 +1,15 @@
+POST
+/deepcoin/asset/cancel-withdrawal
+true
+BodyParams: {"wdId": "123"}
+{
+  "code": "0",
+  "msg": "",
+  "data": {
+    "wdId": "339288",
+    "clientId": "cancel_withdraw_golang_example_001",
+    "state": "cancelling",
+    "uTime": "1777970900607",
+    "canCancel": false
+  }
+}

@@ -47,7 +47,6 @@ namespace DeepCoin.Net.UnitTests
     [TestFixture]
     public class DeepCoinSharedApiSocketIntegrationTest : SharedApiSocketIntegrationTest
     {
-#warning V1 subscriptions not supported, add V2 shared API
         protected override bool ManualRun => false;
 
         [Test]

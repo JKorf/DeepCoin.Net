@@ -1,7 +1,5 @@
 using CryptoExchange.Net;
-using CryptoExchange.Net.Clients;
 using CryptoExchange.Net.Interfaces;
-using CryptoExchange.Net.Interfaces.Clients;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net;
 using DeepCoin.Net.Clients;

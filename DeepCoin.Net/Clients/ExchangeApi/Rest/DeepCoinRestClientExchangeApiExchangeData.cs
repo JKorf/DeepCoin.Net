@@ -4,7 +4,6 @@ using DeepCoin.Net.Enums;
 using DeepCoin.Net.Interfaces.Clients.ExchangeApi;
 using DeepCoin.Net.Objects.Models;
 using Microsoft.Extensions.Logging;
-using Microsoft.VisualBasic;
 using System;
 using System.Net.Http;
 using System.Threading;
@@ -69,6 +68,40 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         #endregion
 
+        #region Get Index Price Klines
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinKline[]>> GetIndexPriceKlinesAsync(string symbol, KlineInterval interval, DateTime? endTime = null, int? limit = null, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            parameters.Add("bar", interval);
+            parameters.Add("after", endTime);
+            parameters.Add("limit", limit);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "deepcoin/market/index-candles", DeepCoinExchange.RateLimiter.DeepCoin, 1, false, limitGuard: new SingleLimitGuard(5, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinKline[]>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
+        #region Get Mark Price Klines
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinKline[]>> GetMarkPriceKlinesAsync(string symbol, KlineInterval interval, DateTime? endTime = null, int? limit = null, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            parameters.Add("bar", interval);
+            parameters.Add("after", endTime);
+            parameters.Add("limit", limit);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "deepcoin/market/mark-price-candles", DeepCoinExchange.RateLimiter.DeepCoin, 1, false, limitGuard: new SingleLimitGuard(5, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinKline[]>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
+
         #region Get Order Book
 
         /// <inheritdoc />
@@ -92,11 +125,22 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
             parameters.Add("instType", contractType);
             parameters.Add("instId", symbol);
-            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/trade/funding-rate", DeepCoinExchange.RateLimiter.DeepCoin, 1, true, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/trade/funding-rate", DeepCoinExchange.RateLimiter.DeepCoin, 1, false, limitGuard: new SingleLimitGuard(1, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
             var result = await _baseClient.SendAsync<DeepCoinFundingRate[]>(request, parameters, ct).ConfigureAwait(false);
             return result;
         }
 
+        #endregion
+
+        #region Get Funding Rates
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinV2FundingRate[]>> GetFundingRatesAsync(string? symbol = null, CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/v2/market/funding-rate", DeepCoinExchange.RateLimiter.RestMarket, 1, false, limitGuard: new SingleLimitGuard(10, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            return await _baseClient.SendAsync<DeepCoinV2FundingRate[]>(request, parameters, ct).ConfigureAwait(false);
+        }
         #endregion
 
         #region Get Current Funding Rates
@@ -110,6 +154,26 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/trade/fund-rate/current-funding-rate", DeepCoinExchange.RateLimiter.DeepCoin, 1, false, limitGuard: new SingleLimitGuard(10, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
             var result = await _baseClient.SendAsync<DeepCoinCurrentFundingRates>(request, parameters, ct).ConfigureAwait(false);
             return result.Success ? HttpResult.Ok(result, result.Data.Rates) : HttpResult.Fail<DeepCoinCurrentFundingRate[]>(result);
+        }
+
+        #endregion
+
+        #region Get Funding Rate History
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinFundingRateHistory[]>> GetFundingRateHistoryAsync(
+            string symbol,
+            int? page = null,
+            int? pageSize = null,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            parameters.Add("page", page);
+            parameters.Add("size", pageSize);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/trade/fund-rate/history", DeepCoinExchange.RateLimiter.DeepCoin, 1, false);
+            var result = await _baseClient.SendAsync<DeepCoinFundingRateHistoryWrapper>(request, parameters, ct).ConfigureAwait(false);
+            return !result.Success ? HttpResult.Fail<DeepCoinFundingRateHistory[]>(result) : HttpResult.Ok(result, result.Data.List);
         }
 
         #endregion
@@ -206,5 +270,20 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
         #endregion
 
+        #region Get Margin Tiers
+
+        /// <inheritdoc />
+        public async Task<HttpResult<DeepCoinMarginTier[]>> GetMarginTiersAsync(
+            string symbol,
+            CancellationToken ct = default)
+        {
+            var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
+            parameters.Add("instId", symbol);
+            var request = _definitions.GetOrCreate(HttpMethod.Get, _baseClient.BaseAddress, "/deepcoin/market/step-margin", DeepCoinExchange.RateLimiter.DeepCoin, 1, false, limitGuard: new SingleLimitGuard(10, TimeSpan.FromSeconds(1), RateLimitWindowType.Sliding));
+            var result = await _baseClient.SendAsync<DeepCoinMarginTier[]>(request, parameters, ct).ConfigureAwait(false);
+            return result;
+        }
+
+        #endregion
     }
 }

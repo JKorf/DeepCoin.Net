@@ -42,7 +42,7 @@ internal sealed class DeepCoinV2SocketRequest
     /// [<c>PeriodID</c>] Candle interval; omitted for other topics.
     /// </summary>
     [JsonPropertyName("PeriodID"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public KlineInterval? Period { get; set; }
+    public StreamKlineInterval? Period { get; set; }
 
     /// <summary>
     /// [<c>Count</c>] Historical candle count, at most 100; the live endpoint rejects zero.
