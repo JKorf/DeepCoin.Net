@@ -12,7 +12,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
     {
         #region Subscribe Incremental Order Book
 
-        public SubscribeIncrementalOrderBookOptions SubscribeIncrementalOrderBookOptions { get; } = new SubscribeIncrementalOrderBookOptions(_exchangeName, false, [500], SharedOrderBookSubscriptionType.SnapshotThenIncremental);
+        public SubscribeIncrementalOrderBookOptions SubscribeIncrementalOrderBookOptions { get; } = new SubscribeIncrementalOrderBookOptions(_exchangeName, false, [60], SharedOrderBookSubscriptionType.SnapshotThenIncremental);
         public async Task<WebSocketResult<UpdateSubscription>> SubscribeToIncrementalOrderBookUpdatesAsync(SubscribeOrderBookRequest request, Action<DataEvent<SharedIncrementalOrderBook>> handler, CancellationToken ct)
         {
             var validationError = SubscribeIncrementalOrderBookOptions.ValidateRequest(request, this);

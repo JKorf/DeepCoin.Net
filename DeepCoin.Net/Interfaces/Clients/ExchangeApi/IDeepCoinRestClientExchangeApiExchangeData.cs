@@ -80,7 +80,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Docs:<br />
         /// <a href="https://www.deepcoin.com/docs/DeepCoinMarket/getMarkKlineData" /><br />
         /// Endpoint:<br />
-        /// GET /deepcoin/market/mark-candles
+        /// GET /deepcoin/market/mark-price-candles
         /// </para>
         /// </summary>
         /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT`</param>
@@ -121,8 +121,10 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// <summary>
         /// Get consolidated V2 funding rates and settlement schedules for one or all contracts.
         /// <para>
-        /// Docs:<br />
-        /// <a href="https://www.deepcoin.com/docs/v2/DeepCoinMarket/fundingRate" /><br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/currentFundRate">Current funding rate API reference</a><br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/fundingRate">Current funding settlement schedule API reference</a><br />
+        /// Endpoint:<br />
+        /// GET /deepcoin/v2/market/funding-rate
         /// </para>
         /// </summary>
         /// <param name="symbol">["<c>instId</c>"] Optional canonical instrument identifier, for example BTC-USDT-SWAP.</param>
@@ -254,7 +256,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Docs:<br />
         /// <a href="https://www.deepcoin.com/docs/DeepCoinMarket/getStepMargin" /><br />
         /// Endpoint:<br />
-        /// GET /deepcoin/market/getStepMargin<br />
+        /// GET /deepcoin/market/step-margin<br />
         /// </para>
         /// </summary>
         /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETHUSDT`</param>

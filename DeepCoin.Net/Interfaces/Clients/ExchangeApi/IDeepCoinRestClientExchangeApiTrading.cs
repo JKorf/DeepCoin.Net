@@ -58,7 +58,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Place a new order
         /// <para>
         /// Docs:<br />
-        /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/order" /><br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/order#place-order" /><br />
         /// Endpoint:<br />
         /// POST /deepcoin/trade/order
         /// </para>
@@ -463,7 +463,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Docs:<br />
         /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/triggerOrdersPending" /><br />
         /// Endpoint:<br />
-        /// POST /deepcoin/trade/trigger-orders-pending
+        /// GET /deepcoin/trade/trigger-orders-pending
         /// </para>
         /// </summary>
         /// <param name="type">["<c>instType</c>"] Symbol type</param>
@@ -484,7 +484,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Docs:<br />
         /// <a href="https://www.deepcoin.com/docs/DeepCoinTrade/triggerOrdersHistory" /><br />
         /// Endpoint:<br />
-        /// POST /deepcoin/trade/trigger-orders-history
+        /// GET /deepcoin/trade/trigger-orders-history
         /// </para>
         /// </summary>
         /// <param name="type">["<c>instType</c>"] Symbol type</param>

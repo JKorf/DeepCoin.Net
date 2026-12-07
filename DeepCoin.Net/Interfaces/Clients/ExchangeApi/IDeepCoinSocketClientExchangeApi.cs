@@ -64,7 +64,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Subscribe to 25-level incremental order book updates
         /// <para>
         /// Docs:<br />
-        /// <a href="https://www.deepcoin.com/docs/publicWS/25LevelIncrementalMarketData" /><br />
+        /// <a href="https://www.deepcoin.com/docs/publicWS/LevelIncrementalMarketData" /><br />
         /// Endpoint:<br />
         /// public/ws (swap), public/spotws (spot)
         /// </para>

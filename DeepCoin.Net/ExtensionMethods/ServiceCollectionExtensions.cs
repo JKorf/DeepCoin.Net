@@ -1,5 +1,6 @@
 using CryptoExchange.Net;
 using CryptoExchange.Net.Interfaces;
+using CryptoExchange.Net.OrderBook.V2.Interfaces;
 using CryptoExchange.Net.SharedApis;
 using DeepCoin.Net;
 using DeepCoin.Net.Clients;
@@ -74,6 +75,7 @@ namespace Microsoft.Extensions.DependencyInjection
             }).SetHandlerLifetime(Timeout.InfiniteTimeSpan);
             services.Add(new ServiceDescriptor(typeof(IDeepCoinSocketClient), x => { return new DeepCoinSocketClient(x.GetRequiredService<IOptions<DeepCoinSocketOptions>>(), x.GetRequiredService<ILoggerFactory>()); }, socketClientLifeTime ?? ServiceLifetime.Singleton));
 
+            services.AddTransient<IClientOrderBookFactory, DeepCoinClientOrderBookFactory>();
             services.AddTransient<IDeepCoinOrderBookFactory, DeepCoinOrderBookFactory>();
             services.AddTransient<IDeepCoinTrackerFactory, DeepCoinTrackerFactory>();
             services.AddTransient<ITrackerFactory, DeepCoinTrackerFactory>();

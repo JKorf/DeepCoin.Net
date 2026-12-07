@@ -145,7 +145,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Start the user stream and return the listen key which can be used to subscribe to updates in the socket client
         /// <para>
         /// Docs:<br />
-        /// <a href="https://www.deepcoin.com/docs/privateWS/subscribe" /><br />
+        /// <a href="https://www.deepcoin.com/docs/privateWS/subscribe#get-listenkey" /><br />
         /// Endpoint:<br />
         /// GET /deepcoin/listenkey/acquire
         /// </para>
@@ -157,7 +157,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// Extend the lifetime of a listen key
         /// <para>
         /// Docs:<br />
-        /// <a href="https://www.deepcoin.com/docs/privateWS/subscribe" /><br />
+        /// <a href="https://www.deepcoin.com/docs/privateWS/subscribe#extend-expiration-time" /><br />
         /// Endpoint:<br />
         /// GET /deepcoin/listenkey/extend
         /// </para>
@@ -205,8 +205,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// <summary>
         /// Gets the UID bound to the authenticated API key.
         /// <para>
-        /// Docs:<br />
-        /// <a href="https://www.deepcoin.com/docs/v2/DeepCoinAccount/getUID" /><br />
+        /// <a href="https://www.deepcoin.com/docs/DeepCoinAccount/getUID">Current UID API reference</a><br />
         /// Endpoint:<br />
         /// GET /deepcoin/v2/account/uid
         /// </para>
@@ -217,8 +216,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// <summary>
         /// Transfers asset units between physical wallets belonging to the API key owner.
         /// <para>
-        /// Docs:<br />
-        /// <a href="https://www.deepcoin.com/docs/v2/assets/unified-transfer" /><br />
+        /// <a href="https://www.deepcoin.com/docs/assets/transfer">Current asset transfer API reference</a><br />
         /// Endpoint:<br />
         /// POST /deepcoin/v2/asset/unified-transfer
         /// </para>
