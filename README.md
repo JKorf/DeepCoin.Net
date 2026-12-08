@@ -215,6 +215,12 @@ Make a one time donation in a crypto currency of your choice. If you prefer to d
 Alternatively, sponsor me on Github using [Github Sponsors](https://github.com/sponsors/JKorf). 
 
 ## Release notes
+* Version 5.1.0 - 08 Dec 2026
+    * Updated CryptoExchange.Net to v13.6.0
+    * Added DeepCoinClientOrderBookFactory and IClientOrderBookFactory DI service
+    * Updated xml documentation references
+    * Fixed some Shared API order book limit config
+
 * Version 5.0.0 - 30 Nov 2026
     Added ExchangeApi.Account.GetLeverageAsync endpoint
     Added ExchangeApi.Account.GetTransferableAssetsAsync endpoint
