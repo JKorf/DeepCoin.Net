@@ -33,7 +33,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
     /// </summary>
     internal partial class DeepCoinSocketClientExchangeApi : SocketApiClient<DeepCoinEnvironment, DeepCoinAuthenticationProvider, DeepCoinCredentials>, IDeepCoinSocketClientExchangeApi
     {
-        private readonly DeepCoinSocketClientExchangeSharedApi _sharedApi;
+        private readonly Lazy<DeepCoinSocketClientExchangeSharedApi> _sharedApi;
 
         private readonly ILoggerFactory? _loggerFactory;
         private DeepCoinRestClient? _tokenClient;
@@ -67,7 +67,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
         {
             _loggerFactory = loggerFactory;
 
-            _sharedApi = new DeepCoinSocketClientExchangeSharedApi(this);
+            _sharedApi = new(() => new DeepCoinSocketClientExchangeSharedApi(this));
 
             KeepAliveInterval = TimeSpan.Zero;
 
@@ -297,8 +297,8 @@ namespace DeepCoin.Net.Clients.ExchangeApi
         #endregion
         #endregion
         /// <inheritdoc />
-        public IDeepCoinSocketClientExchangeApiShared SharedClient => _sharedApi;
+        public IDeepCoinSocketClientExchangeApiShared SharedClient => _sharedApi.Value;
         /// <inheritdoc />
-        public IDeepCoinSocketClientExchangeSharedApi SharedApi => _sharedApi;
+        public IDeepCoinSocketClientExchangeSharedApi SharedApi => _sharedApi.Value;
     }
 }
