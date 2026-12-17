@@ -65,12 +65,17 @@ namespace DeepCoin.Net.Clients.ExchangeApi
                 result.QuoteAssetSubType = SharedAssetSubType.StableCoin;
             }
 
-            if (LibraryHelpers.IsCommodity(result.BaseAsset))
+            if (LibraryHelpers.IsStableCoin(s.BaseAsset))
+            {
+                result.BaseAssetType = SharedAssetType.Crypto;
+                result.BaseAssetSubType = SharedAssetSubType.StableCoin;
+            }
+            else if (s.AssetType == Enums.AssetType.Commodity || s.AssetType == Enums.AssetType.Metal)
             {
                 result.BaseAssetType = SharedAssetType.TradFi;
                 result.BaseAssetSubType = SharedAssetSubType.Commodity;
             }
-            else if (LibraryHelpers.IsEquity(result.BaseAsset))
+            else if (s.AssetType == Enums.AssetType.Stock)
             {
                 result.BaseAssetType = SharedAssetType.TradFi;
                 result.BaseAssetSubType = SharedAssetSubType.Equity;

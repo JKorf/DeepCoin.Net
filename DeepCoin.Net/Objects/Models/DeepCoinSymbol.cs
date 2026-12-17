@@ -22,6 +22,31 @@ namespace DeepCoin.Net.Objects.Models
         [JsonPropertyName("instId")]
         public string Symbol { get; set; } = string.Empty;
         /// <summary>
+        /// ["<c>settleCcy</c>"] Settlement asset
+        /// </summary>
+        [JsonPropertyName("settleCcy")]
+        public string? SettleAsset { get; set; }
+        /// <summary>
+        /// ["<c>displayName</c>"] Display name
+        /// </summary>
+        [JsonPropertyName("displayName")]
+        public string? DisplayName { get; set; }
+        /// <summary>
+        /// ["<c>productGroup</c>"] Product group
+        /// </summary>
+        [JsonPropertyName("productGroup")]
+        public ProductGroup ProductGroup { get; set; }
+        /// <summary>
+        /// ["<c>assetType</c>"] Asset type
+        /// </summary>
+        [JsonPropertyName("assetType")]
+        public AssetType AssetType { get; set; }
+        /// <summary>
+        /// ["<c>expTime</c>"] Expire time
+        /// </summary>
+        [JsonPropertyName("expTime")]
+        public DateTime? ExpireTime { get; set; }
+        /// <summary>
         /// ["<c>uly</c>"] Underlying
         /// </summary>
         [JsonPropertyName("uly")]

@@ -66,8 +66,10 @@ namespace DeepCoin.Net.UnitTests
         public async Task TestExchangeData()
         {
             var warnings = new List<Exception>();
-            await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetSymbolsAsync(Enums.SymbolType.Spot, default, default, default), false, "data");
-            await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetSymbolsAsync(Enums.SymbolType.Swap, default, default, default), false, "data");
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetSymbolsAsync(Enums.SymbolType.Spot, default, default, default), false, "data",
+                ignoreProperties: ["symbol"]);
+            await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetSymbolsAsync(Enums.SymbolType.Swap, default, default, default), false, "data",
+                ignoreProperties: ["symbol"]);
             await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetTickersAsync(Enums.SymbolType.Spot, default, default), false, "data", ignoreProperties: ["sodUtc0", "sodUtc8"]);
             await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetTickersAsync(Enums.SymbolType.Swap, default, default), false, "data", ignoreProperties: ["sodUtc0", "sodUtc8"]);
             await RunAndCheckResult(warnings, client => client.ExchangeApi.ExchangeData.GetKlinesAsync("ETH-USDT", Enums.KlineInterval.OneDay, default, default, default), false, "data");

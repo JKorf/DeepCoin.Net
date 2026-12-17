@@ -25,7 +25,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
 
             // Get data
             var result = await _api.Account.GetTradeFeeAsync(
-                request.Symbol.TradingMode == TradingMode.Spot ? SymbolType.Spot : SymbolType.Swap,
+                request.Symbol!.TradingMode == TradingMode.Spot ? SymbolType.Spot : SymbolType.Swap,
                 request.Symbol.GetSymbol(FormatSymbol),
                 ct: ct).ConfigureAwait(false);
             if (!result.Success)

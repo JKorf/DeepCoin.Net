@@ -18,7 +18,7 @@ namespace DeepCoin.Net.Enums
         /// <summary>
         /// ["<c>Swap</c>"] Coin margined
         /// </summary>
-        [Map("Swap")]
+        [Map("Swap", "SwapC")]
         CoinMargined,
         /// <summary>
         /// ["<c>Spot</c>"] Spot
