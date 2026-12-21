@@ -37,10 +37,10 @@ namespace DeepCoin.Net.Objects.Models
         [JsonPropertyName("bal")]
         public decimal Balance { get; set; }
         /// <summary>
-        /// ["<c>type</c>"] Bill type
+        /// ["<c>type</c>"] Bill source
         /// </summary>
         [JsonPropertyName("type")]
-        public BillType Type { get; set; }
+        public BillSource Type { get; set; }
         /// <summary>
         /// ["<c>ts</c>"] Timestamp
         /// </summary>

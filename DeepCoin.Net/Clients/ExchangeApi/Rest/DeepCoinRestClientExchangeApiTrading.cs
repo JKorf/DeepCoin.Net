@@ -97,7 +97,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
             parameters.Add("instId", symbol);
             parameters.Add("side", side);
             parameters.Add("ordType", orderType);
-            parameters.Add("size", quantity);
+            parameters.Add("sz", quantity);
             parameters.Add("tdMode", tradeMode ?? TradeMode.Cross);
             parameters.Add("px", price);
             parameters.Add("ccy", asset);
@@ -315,7 +315,7 @@ namespace DeepCoin.Net.Clients.ExchangeApi
         #region Get Open Orders
 
         /// <inheritdoc />
-        public async Task<HttpResult<DeepCoinOrder[]>> GetOpenOrdersAsync(string symbol, int? page = null, int? pageSize = null, string? orderId = null, CancellationToken ct = default)
+        public async Task<HttpResult<DeepCoinOrder[]>> GetOpenOrdersAsync(string? symbol = null, int? page = null, int? pageSize = null, string? orderId = null, CancellationToken ct = default)
         {
             var parameters = new Parameters(DeepCoinExchange._parameterSerializationSettings);
             parameters.Add("instId", symbol);

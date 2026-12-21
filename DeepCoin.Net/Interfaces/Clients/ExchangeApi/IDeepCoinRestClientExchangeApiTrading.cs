@@ -66,7 +66,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// <param name="symbol">["<c>instId</c>"] Symbol name, for example `ETH-USDT`</param>
         /// <param name="side">["<c>side</c>"] Order side</param>
         /// <param name="orderType">["<c>ordType</c>"] Order type</param>
-        /// <param name="quantity">["<c>size</c>"] Quantity</param>
+        /// <param name="quantity">["<c>sz</c>"] Quantity</param>
         /// <param name="price">["<c>px</c>"] Limit price</param>
         /// <param name="tradeMode">["<c>tdMode</c>"] Margin mode</param>
         /// <param name="asset">["<c>ccy</c>"] Margin asset, for example `ETH`</param>
@@ -183,7 +183,7 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// <param name="symbolType">["<c>instType</c>"] Symbol type</param>
         /// <param name="symbol">["<c>instId</c>"] Filter by symbol, for example `ETH-USDT`</param>
         /// <param name="orderId">["<c>ordId</c>"] Filter by order id</param>
-        /// <param name="afterId">["<c>after</c>"] Return results after this id</param>
+        /// <param name="afterId">["<c>after</c>"] Retrieve older fills using the last bill ID of the previous page</param>
         /// <param name="beforeId">["<c>before</c>"] Return results before this id</param>
         /// <param name="startTime">["<c>begin</c>"] Filter by start time</param>
         /// <param name="endTime">["<c>end</c>"] Filter by end time</param>
@@ -267,12 +267,12 @@ namespace DeepCoin.Net.Interfaces.Clients.ExchangeApi
         /// GET /deepcoin/trade/v2/orders-pending
         /// </para>
         /// </summary>
-        /// <param name="symbol">["<c>instId</c>"] The symbol, for example `ETH-USDT`</param>
+        /// <param name="symbol">["<c>instId</c>"] Optional symbol filter, for example `ETH-USDT`</param>
         /// <param name="page">["<c>index</c>"] Page index</param>
         /// <param name="pageSize">["<c>limit</c>"] Page size</param>
         /// <param name="orderId">["<c>ordId</c>"] Filter by order id</param>
         /// <param name="ct">Cancellation token</param>
-        Task<HttpResult<DeepCoinOrder[]>> GetOpenOrdersAsync(string symbol, int? page = null, int? pageSize = null, string? orderId = null, CancellationToken ct = default);
+        Task<HttpResult<DeepCoinOrder[]>> GetOpenOrdersAsync(string? symbol = null, int? page = null, int? pageSize = null, string? orderId = null, CancellationToken ct = default);
 
         /// <summary>
         /// Set take profit / stop loss trigger price for an order
