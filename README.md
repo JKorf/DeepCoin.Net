@@ -215,6 +215,10 @@ Make a one time donation in a crypto currency of your choice. If you prefer to d
 Alternatively, sponsor me on Github using [Github Sponsors](https://github.com/sponsors/JKorf). 
 
 ## Release notes
+* Version 5.2.1 - 23 Dec 2026
+    * Fixed order quantity parameter and bill source mapping
+    * Updated GetOpenOrdersAsync symbol parameter to optional
+
 * Version 5.2.0 - 17 Dec 2026
     * Updated CryptoExchange.Net to v13.9.0
     * Updated Shared API implementations to Lazy to reduce overhead when not used
